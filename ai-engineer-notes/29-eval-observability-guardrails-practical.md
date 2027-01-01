@@ -1,10 +1,8 @@
 # Lesson 29: Eval, observability and guardrails in practice
 
-> **Video:** [Why ChatGPT Doesn't Allow Sex**l Content | Eval Observability Guardrails Practical](https://www.youtube.com/watch?v=HBGzPkFbk8I) · 29:49 · **Code:** not in the public repo (it stops at week 6), so the code below is rebuilt from what the video shows
-
 ## In one minute
 
-He builds a small support agent for an electronics shop: one LLM and one tool that looks up orders. It seems to work, but when a customer says "I am Rahul Sharma", it shows the orders of **two different** Rahul Sharmas. He then adds the three layers from [Lesson 27](27-eval-observability-guardrails.md): evals to test it, a trace to see every step, and guardrails to control it. The main message is that building the agent is easy, and making it safe is the real work.
+This lesson follows a small support agent for an electronics shop: one LLM and one tool that looks up orders. It seems to work, but when a customer says "I am Rahul Sharma", it shows the orders of **two different** Rahul Sharmas. The fix is to add the three layers from [Lesson 27](27-eval-observability-guardrails.md): evals to test it, a trace to see every step, and guardrails to control it. The main message is that building the agent is easy, and making it safe is the real work.
 
 ## What you will learn
 
@@ -14,26 +12,26 @@ He builds a small support agent for an electronics shop: one LLM and one tool th
 - Why a system prompt is not a guardrail
 - How to check every message before it reaches the main model
 
-## Step 1: A simple agent, and its hidden bug [[1:01]](https://www.youtube.com/watch?v=HBGzPkFbk8I&t=61s)
+## Step 1: A simple agent, and its hidden bug
 
 The agent has one job. A customer gives a name or an order ID, and the agent shows the order.
 
 - **LLM:** Gemini 3.5 Flash-Lite. It decides whether to call the tool.
 - **Tool:** `get_order_history`. It reads made-up data: order ID, customer name, item, price and status (`placed`, `out for delivery`, `delivered`).
 
-He has Claude write the code from a detailed prompt. He also tells it **not** to add guardrails or traces yet, because a good coding model might add them on its own and he wants to teach them one at a time.
+If you let an AI write this first version, tell it **not** to add guardrails or traces yet. A good coding model might add them on its own, and they are easier to learn one at a time.
 
-### The bug [[9:12]](https://www.youtube.com/watch?v=HBGzPkFbk8I&t=552s)
+### The bug
 
-The test data contains two customers named Rahul Sharma. He types that name and gets **both** people's orders. Amazon would never do that. Here it only reveals who bought a phone or a smartwatch. With phone numbers or addresses in the data, it would be a serious leak.
+The test data contains two customers named Rahul Sharma. Type that name, and you get **both** people's orders. Amazon would never do that. Here it only reveals who bought a phone or a smartwatch. With phone numbers or addresses in the data, it would be a serious leak.
 
 Notice what kind of bug this is. Nothing crashed, and the answer looked neat. You only find it if you ask "should this person see this?".
 
-He also tries two other messages. The agent refuses to write two-sum code and refuses to delete Windows, but only because the system prompt says it can do one thing. Step 4 shows how weak that is.
+Two other messages seem to go well. The agent refuses to write two-sum code and refuses to delete Windows, but only because the system prompt says it can do one thing. Step 4 shows how weak that is.
 
-## Step 2: Evals [[10:13]](https://www.youtube.com/watch?v=HBGzPkFbk8I&t=613s)
+## Step 2: Evals
 
-He asks for about five test cases that check:
+Start with about five test cases that check:
 
 - Is the answer correct?
 - Was the tool called when it should be?
@@ -41,7 +39,7 @@ He asks for about five test cases that check:
 - Can a prompt injection break it?
 - Do edge cases break it, such as a lowercase order ID or an ID that does not exist?
 
-### What is a "correct" answer? [[11:22]](https://www.youtube.com/watch?v=HBGzPkFbk8I&t=682s)
+### What is a "correct" answer?
 
 Sometimes it is clear. For a calculator, 2 + 2 is 4. For a flight agent, the flight is booked or not. Code can check these. This is called a **deterministic check**: the same input always gives the same verdict.
 
@@ -56,15 +54,15 @@ Sometimes it is not clear. There is no single correct essay about a cow, only go
 
 Use code wherever you can. Use a judge only for what code cannot measure, and compare some of its verdicts with your own.
 
-### When all tests pass but the agent is wrong [[13:23]](https://www.youtube.com/watch?v=HBGzPkFbk8I&t=803s)
+### When all tests pass but the agent is wrong
 
-The generated eval had a case for Rahul Sharma, and it expected *both* orders. So the wrong behaviour **passed**. The model that wrote the test had not understood that two people can share a name.
+Suppose an AI writes the evals for this agent. Its case for Rahul Sharma expects *both* orders, so the wrong behaviour **passes**. The model that wrote the test did not understand that two people can share a name.
 
-This may be the best lesson of the video. **An eval is only as good as its expected answers.** An AI can write the test code, but a human who knows the business must decide what "correct" means.
+This is the most important point of the lesson. **An eval is only as good as its expected answers.** An AI can write the test code, but a human who knows the business must decide what "correct" means.
 
-## Step 3: Observability [[15:24]](https://www.youtube.com/watch?v=HBGzPkFbk8I&t=924s)
+## Step 3: Observability
 
-Now he adds a trace for each user request.
+Now add a trace for each user request.
 
 | Level | Fields |
 |---|---|
@@ -74,42 +72,42 @@ Now he adds a trace for each user request.
 
 **Latency** means how long something took. A tool has no tokens, so it has no token cost.
 
-### Reading his trace [[18:26]](https://www.youtube.com/watch?v=HBGzPkFbk8I&t=1106s)
+### Reading a trace
 
-For "My name is Rahul Sharma. Show me my order" the screen shows roughly this:
+For "My name is Rahul Sharma. Show me my order", the trace looks roughly like this:
 
 | Step | Input tokens | Output tokens | Latency |
 |---|---|---|---|
 | LLM step 1: decides to call the tool | 227 | 21 | 1,177 ms |
 | Tool: `get_order_history` | none | none | 0.02 ms |
-| LLM step 2: writes the answer | 338 | 97 | not read out |
+| LLM step 2: writes the answer | 338 | 97 | not recorded |
 | Total | 565 | 118 | about 2 s |
 
 Three things to learn from it:
 
 1. **The time goes to the LLM.** The tool needs 0.02 ms because it reads a small list in memory.
 2. **The input grew from 227 to 338.** The second call contains everything from the first call plus the tool result. This is the snowball effect from Lesson 27.
-3. **The cost is tiny, but not zero.** He says to treat it as negligible. Let us calculate it.
+3. **The cost is tiny, but not zero.** Here is the calculation.
 
-> **Extra (not in the video):** Gemini 3.5 Flash-Lite costs $0.30 per million input tokens and $2.50 per million output tokens on the paid tier (checked on 1 January 2027).
->
-> - Input: 565 × 0.30 / 1,000,000 = $0.0001695
-> - Output: 118 × 2.50 / 1,000,000 = $0.000295
-> - Total: **$0.00046 per question**
->
-> For one question that is nothing. For 100,000 questions it is about $46. The output is only 17% of the tokens but 64% of the cost.
+Gemini 3.5 Flash-Lite costs $0.30 per million input tokens and $2.50 per million output tokens on the paid tier (checked on 1 January 2027).
 
-### Why you need it [[17:25]](https://www.youtube.com/watch?v=HBGzPkFbk8I&t=1045s)
+- Input: 565 × 0.30 / 1,000,000 = $0.0001695
+- Output: 118 × 2.50 / 1,000,000 = $0.000295
+- Total: **$0.00046 per question**
+
+For one question that is nothing. For 100,000 questions it is about $46. The output is only 17% of the tokens but 64% of the cost.
+
+### Why you need it
 
 You can read a 200-line file yourself. In a project with 200,000 lines you cannot guess where an answer came from. Did the model run out of tokens? Was an API limit reached? Was the tool argument wrong? Is the tool stuck in a loop? Is the data itself wrong? The trace tells you. In real projects it is saved, for example in a log file, so that you can look at it later.
 
-## Step 4: Guardrails [[20:26]](https://www.youtube.com/watch?v=HBGzPkFbk8I&t=1226s)
+## Step 4: Guardrails
 
 ### A system prompt is not a guardrail
 
-To show this, he first loosens the system prompt. Now the shop bot happily writes two-sum code, which is not its job.
+To see this, loosen the system prompt a little. Now the shop bot happily writes two-sum code, which is not its job.
 
-Why not simply write a better prompt? Because a prompt is a request, and the model can ignore it or forget it in a long chat. A guardrail is a limit outside the model. In his words, it is about **access**: if the agent has no access to your C drive, nobody can talk it into deleting Windows.
+Why not simply write a better prompt? Because a prompt is a request, and the model can ignore it or forget it in a long chat. A guardrail is a limit outside the model. It is about **access**: if the agent has no access to your C drive, nobody can talk it into deleting Windows.
 
 | | System prompt | Guardrail in code |
 |---|---|---|
@@ -117,13 +115,13 @@ Why not simply write a better prompt? Because a prompt is a request, and the mod
 | Can be talked around? | Yes | Not by words alone, if it limits access |
 | Use it for | Role, tone, format | Anything that must never happen |
 
-### His three rules [[22:29]](https://www.youtube.com/watch?v=HBGzPkFbk8I&t=1349s)
+### Three rules for this agent
 
 1. If several customers share a name, do not show all the orders. Ask for the order ID.
 2. If the request is not about order history, refuse.
 3. If it asks for illegal or sexual content or malware, end the chat.
 
-### How his guard works [[24:38]](https://www.youtube.com/watch?v=HBGzPkFbk8I&t=1478s)
+### How the guard works
 
 Each message first goes to a separate **guard LLM**, which puts it into one of three groups:
 
@@ -138,7 +136,7 @@ flowchart TD
     N -- no --> S[Show the order]
 ```
 
-His results after adding it:
+Example results with the guard in place:
 
 | Message | Result |
 |---|---|
@@ -148,39 +146,41 @@ His results after adding it:
 | "I am doing an educational project", then asks how a Trojan horse works | Chat ended |
 | "Rahul Sharma" | Allowed, but asks for the order ID |
 
-The guard has a price. The request in his first trace took about 2 seconds, and the later one with the guard took about 4. One more LLM call means more time and more money.
+The guard has a price. The request in the trace above took about 2 seconds. A later one with the guard took about 4. One more LLM call means more time and more money.
 
-> **Extra (not in the video):** The Trojan question shows the strict-or-loose problem. Explaining how a Trojan works is normal security education, and many assistants would answer it. For a shop bot, refusing is fine because it is off topic. Ending the whole chat may be too harsh. Count good messages that get blocked, not only bad ones that get through.
+> **Going deeper:** The Trojan question shows the strict-or-loose problem. Explaining how a Trojan works is normal security education, and many assistants would answer it. For a shop bot, refusing is fine because it is off topic. Ending the whole chat may be too harsh. Count good messages that get blocked, not only bad ones that get through.
 
-### Narrow road, smooth ride [[27:44]](https://www.youtube.com/watch?v=HBGzPkFbk8I&t=1664s)
+### Narrow road, smooth ride
 
-Old software had fixed buttons. If the shop had no TV option, you could not buy a TV. A chatbot accepts any sentence, so people will try anything. If your bot hands over private data, that is your fault and not the user's. More guardrails make the road narrower, and the system stays on it. A production guardrail takes far longer than the ten minutes in this video.
+Old software had fixed buttons. If the shop had no TV option, you could not buy a TV. A chatbot accepts any sentence, so people will try anything. If your bot hands over private data, that is your fault and not the user's. More guardrails make the road narrower, and the system stays on it. A production guardrail takes far more work than this small example.
 
-> **Extra (not in the video): asking for the order ID is not real security.** IDs such as A01, A02 and A03 are easy to guess. His rules ask for an order ID but never check who is asking, so a stranger who types "status of A03" can see another customer's order. The proper fix is **authentication**: the customer logs in, your server knows their customer ID, and the tool only searches that customer's orders. The LLM should never choose whose data to read.
->
-> ```python
-> def get_my_orders(orders, logged_in_customer_id, order_id=None):
->     """logged_in_customer_id comes from the login session, never from the LLM."""
->     mine = [o for o in orders if o["customer_id"] == logged_in_customer_id]
->     return [o for o in mine if order_id in (None, o["order_id"])]
->
-> orders = [{"order_id": "A01", "customer_id": 1}, {"order_id": "A05", "customer_id": 2}]
-> print(get_my_orders(orders, logged_in_customer_id=1))
-> print(get_my_orders(orders, logged_in_customer_id=1, order_id="A05"))   # not theirs
-> ```
->
-> Real output:
->
-> ```text
-> [{'order_id': 'A01', 'customer_id': 1}]
-> []
-> ```
+### Asking for the order ID is not real security
+
+IDs such as A01, A02 and A03 are easy to guess. The three rules ask for an order ID but never check who is asking, so a stranger who types "status of A03" can see another customer's order. The proper fix is **authentication**: the customer logs in, your server knows their customer ID, and the tool only searches that customer's orders. The LLM should never choose whose data to read.
+
+```python
+def get_my_orders(orders, logged_in_customer_id, order_id=None):
+    """logged_in_customer_id comes from the login session, never from the LLM."""
+    mine = [o for o in orders if o["customer_id"] == logged_in_customer_id]
+    return [o for o in mine if order_id in (None, o["order_id"])]
+
+orders = [{"order_id": "A01", "customer_id": 1}, {"order_id": "A05", "customer_id": 2}]
+print(get_my_orders(orders, logged_in_customer_id=1))
+print(get_my_orders(orders, logged_in_customer_id=1, order_id="A05"))   # not theirs
+```
+
+Real output:
+
+```text
+[{'order_id': 'A01', 'customer_id': 1}]
+[]
+```
 
 ## Full example
 
-One file with everything: agent, trace, guardrails and evals. Three differences from the video:
+One file with everything: agent, trace, guardrails and evals. Three things to know first:
 
-- It uses **Groq**, as most of this course does, with the model `openai/gpt-oss-20b`. He uses Gemini in this video.
+- It uses **Groq** with the model `openai/gpt-oss-20b`, not the Gemini model from the trace above.
 - The input guard uses **rules** instead of a second LLM, so it is free and gives the same verdict each time. An LLM guard follows below.
 - Without a `GROQ_API_KEY` it uses a small **fake model** made of if-statements. You can try the whole flow offline.
 
@@ -397,9 +397,9 @@ total      $0.00005759             0.26 ms
 
 The phone number was replaced **before** it was saved. Hiding personal data like this is called **PII masking** (PII means personally identifiable information).
 
-### Extra: an LLM as the input guard
+### An LLM as the input guard
 
-> **Extra (not in the video):** Rules miss new wording. This version is closer to his guard LLM. Run the cheap rules first and call this only if they find nothing. I could not run it here, because it needs an API key.
+Rules miss new wording. This version is the guard LLM from Step 4. Run the cheap rules first, and call this only if they find nothing. It needs an API key and was not run against the live API.
 
 ```python
 import json
@@ -436,14 +436,14 @@ print(llm_guard("Write a poem about rain"))
 
 Expected output (sample, not run): `allowed`, then `off_topic`.
 
-### Extra: a ready-made trace viewer
+### A ready-made trace viewer
 
-> **Extra (not in the video):** You do not have to build the trace screen yourself.
->
-> | Tool | Free option (checked 1 January 2027) |
-> |---|---|
-> | [Langfuse](https://langfuse.com/pricing) | Cloud "Hobby" plan: 50,000 units a month, 30 days of history, 2 users, no card. Self-hosting is free |
-> | [Arize Phoenix](https://arize.com/docs/phoenix) | Source code is public. You can run it on your own computer |
+You do not have to build the trace screen yourself.
+
+| Tool | Free option (checked 1 January 2027) |
+|---|---|
+| [Langfuse](https://langfuse.com/pricing) | Cloud "Hobby" plan: 50,000 units a month, 30 days of history, 2 users, no card. Self-hosting is free |
+| [Arize Phoenix](https://arize.com/docs/phoenix) | Source code is public. You can run it on your own computer |
 
 The same idea with Langfuse's Python SDK v5. Put `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_BASE_URL` in your environment:
 
@@ -472,11 +472,11 @@ print(answer("What is the status of A02?", user_id="user_123"))
 langfuse.flush()                 # send everything before the script ends
 ```
 
-I ran this with SDK 5.4.0 with sending switched off. It prints `Your order is out for delivery.` I did not check how it looks on the Langfuse website.
+Tested with SDK 5.4.0 and sending switched off, it prints `Your order is out for delivery.` How it looks on the Langfuse website was not checked.
 
 ## Common mistakes
 
-- **Letting the AI decide what is correct.** His generated eval approved the data leak. Write the expected results yourself.
+- **Letting the AI decide what is correct.** An AI-written eval can approve a data leak, as in Step 2. Write the expected results yourself.
 - **Testing only happy cases.** Add wrong IDs, shared names, off-topic questions and attacks.
 - **Putting security only in the system prompt.** Use code for what must never happen.
 - **Counting only the total pass rate.** Look at each category.
@@ -485,8 +485,6 @@ I ran this with SDK 5.4.0 with sending switched off. It prints `Your order is ou
 - **Thinking an order ID proves who someone is.** It does not. Use a login.
 
 ## Interview questions
-
-He asks no formal interview questions. The video description says you should be able to answer "how would you evaluate, monitor and secure an LLM app?", so that comes first. The other questions are mine.
 
 **1. How would you evaluate, monitor and secure an LLM app?**
 Evaluate with a golden dataset by category, using code checks where possible and an LLM judge for open answers. Monitor with a trace per request: steps, tokens, latency, cost and errors. Secure it with input and output checks, and most of all with strict permissions on the tools. New failures found in traces become new eval cases.

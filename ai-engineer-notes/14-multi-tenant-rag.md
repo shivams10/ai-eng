@@ -1,7 +1,5 @@
 # Lesson 14: Filters, HNSW and Multi-Tenant RAG with Qdrant
 
-> **Video:** [Multi-Tenant RAG with Qdrant | Free AI Engineer Course | 8 Weeks](https://www.youtube.com/watch?v=ZCNayichcKE) · 37:22 · **Code:** [week3/day15](https://github.com/perryvegehan/padho_with_pratyush_Ai_Enginner/tree/main/week3/day15)
-
 ## In one minute
 
 Lesson 13 searched every vector in Qdrant for the closest match. This lesson adds two ideas. **HNSW** is the algorithm that lets Qdrant find close vectors without comparing your question with every stored vector. **Filters** let you say "only look at points where category is vacation and is_active is true". Put a `company` field on every point, filter by it on every search, and one collection can safely serve many companies. That last pattern is called **multi-tenant RAG**.
@@ -14,12 +12,9 @@ Lesson 13 searched every vector in Qdrant for the closest match. This lesson add
 - The three filter types: `must`, `should`, `must_not`
 - What a payload index is and when you need one
 - How to keep each company's data separate in one collection
-
-> **Note on scope:** the video's description also promises CRUD operations, `set_payload`, snapshots and GDPR deletion. The video itself does not reach them, and the repo code does not either. A short version is in the "Extra" section near the end.
+- How to update and delete points
 
 ## Quick recap of Lesson 13
-
-[[4:02]](https://www.youtube.com/watch?v=ZCNayichcKE&t=242s)
 
 | Word | Meaning |
 |---|---|
@@ -31,25 +26,21 @@ Lesson 13 searched every vector in Qdrant for the closest match. This lesson add
 
 The flow: question → vector → Qdrant returns the closest points → their text becomes the context → the LLM answers.
 
-> **Correction:** At [[5:04]](https://www.youtube.com/watch?v=ZCNayichcKE&t=304s) he says upsert adds the point if it is missing and does nothing if it already exists. In fact, if the ID already exists, Qdrant **overwrites** the old point. The word is normally read as *update + insert*. This matters: uploading a corrected policy with the same ID replaces the old one. ([Qdrant docs: Points](https://qdrant.tech/documentation/manage-data/points/))
+> **Common misconception:** Upsert adds the point if it is missing and does nothing if it already exists. In fact, if the ID already exists, Qdrant **overwrites** the old point. The word is normally read as *update + insert*. This matters: uploading a corrected policy with the same ID replaces the old one. ([Qdrant docs: Points](https://qdrant.tech/documentation/manage-data/points/))
 
 ## HNSW: finding close vectors quickly
 
 ### The problem with linear search
 
-[[7:06]](https://www.youtube.com/watch?v=ZCNayichcKE&t=426s)
-
 **Linear search** means: take the question vector, compute its cosine similarity with vector 1, then vector 2, and so on to the end. Then keep the top three.
 
-With 6, 100 or 1,000 vectors this is fine. With 100 million vectors, every question needs 100 million comparisons, and every user waits for them. He says each query would take many minutes. Treat that as a dramatic illustration rather than a measurement, but the direction is right.
+With 6, 100 or 1,000 vectors this is fine. With 100 million vectors, every question needs 100 million comparisons, and every user waits for them.
 
-> **Extra (not in the video):** measured while writing these notes. Comparing one vector with 100,000 others (384 numbers each) took about 4 milliseconds on a laptop. Scale that by 1,000 and 100 million vectors need roughly 4 seconds of pure maths **per question**, and about 154 GB of memory (100,000,000 × 384 × 4 bytes). That is for one user. Hundreds of users at once make it unusable.
+> **Going deeper:** Measured on a laptop, comparing one vector with 100,000 others (384 numbers each) took about 4 milliseconds. Scale that by 1,000 and 100 million vectors need roughly 4 seconds of pure maths **per question**, and about 154 GB of memory (100,000,000 × 384 × 4 bytes). That is for one user. Hundreds of users at once make it unusable.
 
 ### The Kalyan Jewellers analogy
 
-[[9:08]](https://www.youtube.com/watch?v=ZCNayichcKE&t=548s)
-
-**HNSW** stands for **Hierarchical Navigable Small World**. He explains it with a trip. You are at home in Bengaluru and must reach a small shop, Kalyan Jewellers, in Connaught Place, Delhi.
+**HNSW** stands for **Hierarchical Navigable Small World**. Think of a trip. You are at home in Bengaluru and must reach a small shop, Kalyan Jewellers, in Connaught Place, Delhi.
 
 **Linear search** is walking out of your house and asking every shop in every street, "Are you Kalyan Jewellers?" You finish Bengaluru, then the next city, and the next. You will get there eventually, but it is a terrible method.
 
@@ -75,8 +66,6 @@ First get as close as possible in big hops. Only then check one by one. The worl
 
 ### What that means for vectors
 
-[[16:15]](https://www.youtube.com/watch?v=ZCNayichcKE&t=975s)
-
 HNSW links vectors to their neighbours. For a question, it goes to the region most likely to hold close vectors, then to a smaller region inside it, and so on, until only a few candidates are left to compare.
 
 - **Hierarchical**: there are layers. The top layer has few points and long jumps, like flights. The lower layers have more points and short steps, like streets.
@@ -85,17 +74,15 @@ HNSW links vectors to their neighbours. For a question, it goes to the region mo
 
 You do not write any code for this. Qdrant uses HNSW by itself.
 
-> **Extra (not in the video):** two facts that interviewers like.
+> **Going deeper:** two facts that interviewers like.
 > - HNSW is **approximate**. It usually finds the closest vectors, but it can miss one. You trade a little accuracy for a lot of speed. ([Qdrant course: What is HNSW](https://qdrant.tech/course/essentials/day-2/what-is-hnsw/))
-> - For small collections Qdrant skips HNSW and does a plain full scan, because that is faster. The `full_scan_threshold` setting controls this (default 10,000 KB). So his six-point demo is really a full scan. ([Qdrant docs: Indexing](https://qdrant.tech/documentation/manage-data/indexing/))
+> - For small collections Qdrant skips HNSW and does a plain full scan, because that is faster. The `full_scan_threshold` setting controls this (default 10,000 KB). So a demo with six points is really a full scan. ([Qdrant docs: Indexing](https://qdrant.tech/documentation/manage-data/indexing/))
 
 ## Filters: search only where it makes sense
 
 ### Why filters are needed
 
-[[17:16]](https://www.youtube.com/watch?v=ZCNayichcKE&t=1036s)
-
-In the last lesson the knowledge was six plain lines. Real data is usually JSON, where each text comes with extra fields. His example is an HR policy list:
+In the last lesson the knowledge was six plain lines. Real data is usually JSON, where each text comes with extra fields. Example: an HR policy list:
 
 | id | text | category | is_active |
 |---|---|---|---|
@@ -112,13 +99,9 @@ Vector similarity knows neither of these. Rows 1 and 3 mean almost the same thin
 
 ### Where does the filter value come from?
 
-[[21:21]](https://www.youtube.com/watch?v=ZCNayichcKE&t=1281s)
-
-Often from the screen the user is on. He describes a company FAQ page with separate sections for leave, salary and work-life balance. If someone asks from the salary section, they want salary answers, so your app already knows `category = salary` before reading the question.
+Often from the screen the user is on. Imagine a company FAQ page with separate sections for leave, salary and work-life balance. If someone asks from the salary section, they want salary answers, so your app already knows `category = salary` before reading the question.
 
 ### The three filter types
-
-[[25:22]](https://www.youtube.com/watch?v=ZCNayichcKE&t=1522s)
 
 | Type | Logic | A point is allowed when |
 |---|---|---|
@@ -126,7 +109,7 @@ Often from the screen the user is on. He describes a company FAQ page with separ
 | `should` | OR | **at least one** condition is true |
 | `must_not` | NOT | **none** of the conditions is true |
 
-Worked example. I ran these on four points: (1) vacation, active; (2) work-life, active; (3) vacation, inactive; (4) work-life, inactive. The two conditions are `category = vacation` and `is_active = true`.
+Worked example with four points: (1) vacation, active; (2) work-life, active; (3) vacation, inactive; (4) work-life, inactive. The two conditions are `category = vacation` and `is_active = true`.
 
 | Filter | Points allowed |
 |---|---|
@@ -138,8 +121,6 @@ Worked example. I ran these on four points: (1) vacation, active; (2) work-life,
 Look at `must_not` with two conditions: it removes not only point 1, which matches both, but also points 2 and 3, because each matches **one** of them. You can also combine types in one filter, for example `must` vacation and `must_not` inactive.
 
 ### How a filter looks in code
-
-[[33:28]](https://www.youtube.com/watch?v=ZCNayichcKE&t=2008s)
 
 ```python
 from qdrant_client.models import FieldCondition, Filter, MatchValue
@@ -154,11 +135,9 @@ leave_filter = Filter(
 
 Read it from the inside out: the payload field named `category` must match the value `leave`, **and** `is_active` must match `True`. You then pass it to the search as `query_filter=leave_filter`. Change `must` to `should` or `must_not` and the logic changes; everything else stays the same.
 
-For "category is leave or career", use `MatchAny(any=["leave", "career"])` in place of `MatchValue`. He imports `MatchAny` in his code but does not use it.
+For "category is leave or career", use `MatchAny(any=["leave", "career"])` in place of `MatchValue`.
 
 ## Payload index: a ready-made list
-
-[[23:22]](https://www.youtube.com/watch?v=ZCNayichcKE&t=1402s)
 
 Without help, Qdrant must open points and read their category to apply a filter. A **payload index** is a list prepared in advance, like the index page at the back of a book:
 
@@ -169,7 +148,7 @@ is_active  true              -> points 1, 3, 5
            false             -> points 2, 4, 6
 ```
 
-Create an index for each field you will filter by, and skip the fields you never filter by. In his code:
+Create an index for each field you will filter by, and skip the fields you never filter by. In code:
 
 ```python
 def add_category_index(client, collection_name):
@@ -184,33 +163,28 @@ def add_category_index(client, collection_name):
 
 Use `PayloadSchemaType.BOOL` for true/false fields and `INTEGER`, `FLOAT` or `DATETIME` for numbers and dates.
 
-> **Correction:** He says that without the index the filter will not work ([[30:24]](https://www.youtube.com/watch?v=ZCNayichcKE&t=1824s)). It depends on where Qdrant runs. On your own Qdrant server the filter still works, only slower. On **Qdrant Cloud**, which this course uses, new collections have *strict mode* on by default, and it rejects filters on fields that have no index. So on Cloud you will see an error. ([Qdrant docs: Administration](https://qdrant.tech/documentation/ops-configuration/administration/), [Indexing](https://qdrant.tech/documentation/manage-data/indexing/))
+> **Common misconception:** Without the index, the filter does not work at all. In fact, it depends on where Qdrant runs. On your own Qdrant server the filter still works, only slower. On **Qdrant Cloud**, new collections have *strict mode* on by default, and it rejects filters on fields that have no index. So on Cloud you will see an error. ([Qdrant docs: Administration](https://qdrant.tech/documentation/ops-configuration/administration/), [Indexing](https://qdrant.tech/documentation/manage-data/indexing/))
 >
-> A practical result: his code only indexes `category`. If you add the `is_active` condition he suggests, also create an index on `is_active`.
+> A practical result: the code above only indexes `category`. If you also filter by `is_active`, create an index on `is_active` too.
 
-> **Extra (not in the video):** create the payload indexes **before** uploading points. Qdrant adds filter-aware links to the HNSW graph while building it, and it can only do so for indexes that already exist. ([Qdrant docs: Indexing](https://qdrant.tech/documentation/manage-data/indexing/))
+Create the payload indexes **before** uploading points. Qdrant adds filter-aware links to the HNSW graph while building it, and it can only do so for indexes that already exist. ([Qdrant docs: Indexing](https://qdrant.tech/documentation/manage-data/indexing/))
 
-## His code, step by step
+## What changes from the Lesson 13 code
 
-[[28:24]](https://www.youtube.com/watch?v=ZCNayichcKE&t=1704s)
+Most of the program stays the same. Four things change:
 
-Most of `quadrantfull.py` is the same as Lesson 13. What changed:
-
-1. `knowledge.txt` became `knowledge.json`, with `text`, `category` and `is_active` in each item.
-2. After creating the collection, it creates an index on `category`.
+1. `knowledge.txt` becomes `knowledge.json`, with `text`, `category` and `is_active` in each item.
+2. After creating the collection, you create an index on each field you filter by.
 3. Only the `text` is turned into a vector. The **whole item** is stored as payload.
-4. A new function, `search_with_filter(query, query_filter=None, top_k=3)`, passes the filter to Qdrant. If you give no filter, it behaves like the old search.
-5. The Groq model changed, because Groq retired Llama 3.3 70B Versatile. He now uses `openai/gpt-oss-120b`. ([Groq deprecations](https://console.groq.com/docs/deprecations): shut down on 16 August 2026)
+4. The search function takes one more argument, for example `search_with_filter(query, query_filter=None, top_k=3)`, and passes the filter to Qdrant. If you give no filter, it behaves like the old search.
 
-> **Watch out when you run his file:** the demo asks "How many vacation days do I get?" but passes the **reimbursement** filter. The filter does its job and returns only the gym and internet lines, which do not answer the question. The correct "24 days" answer printed at the end comes from a second call to the old, unfiltered `search`. It is a good lesson in itself: a wrong filter hides the right answer completely.
+> **Watch out:** a wrong filter hides the right answer completely. Suppose you ask "How many vacation days do I get?" but pass the **reimbursement** filter. The filter does its job and returns only the gym and internet lines, which do not answer the question. The "24 days" line is never considered.
 
 ## Multi-tenant RAG: one collection, many companies
 
-[[36:30]](https://www.youtube.com/watch?v=ZCNayichcKE&t=2190s)
-
 A **tenant** is one customer of your app: a company, a team or a single user. **Multi-tenant** means many customers share the same system.
 
-His example: the HR knowledge base serves Google, Akamai and Microsoft. Add a `company` field to every point, create an index on it, and filter by it. An Akamai employee then sees only Akamai's policies.
+Example: the HR knowledge base serves Google, Akamai and Microsoft. Add a `company` field to every point, create an index on it, and filter by it. An Akamai employee then sees only Akamai's policies.
 
 ```text
                          one collection
@@ -219,9 +193,7 @@ His example: the HR knowledge base serves Google, Akamai and Microsoft. Add a `c
                                       only these can be returned
 ```
 
-He covers this in about a minute, so the rest of this section goes deeper.
-
-### Extra (not in the video): why not one collection per company?
+### Why not one collection per company?
 
 | | One shared collection + filter | One collection per tenant |
 |---|---|---|
@@ -232,7 +204,7 @@ He covers this in about a minute, so the rest of this section goes deeper.
 
 Source: [Qdrant docs: Multitenancy](https://qdrant.tech/documentation/manage-data/multitenancy/).
 
-### Extra (not in the video): the safety rules
+### The safety rules
 
 The danger is simple: **forget the filter once and you show one company's data to another.** Qdrant will not guess that you forgot.
 
@@ -242,7 +214,7 @@ The danger is simple: **forget the filter once and you show one company's data t
 4. **Test for leaks** automatically, as the full example does.
 5. **Add a safety net.** From Qdrant 1.21, the strict mode option `require_tenant_filter` makes the server reject filter-based reads that have no tenant filter.
 
-### Extra (not in the video): telling Qdrant which field is the tenant
+### Telling Qdrant which field is the tenant
 
 Mark the tenant field with `is_tenant=True` (Qdrant 1.11 or later). Qdrant then stores each tenant's points together, which makes reading them faster. With very many tenants, Qdrant also suggests building small per-tenant HNSW graphs (`payload_m=16`) and no global one (`m=0`).
 
@@ -253,7 +225,7 @@ tenant_index = KeywordIndexParams(type="keyword", is_tenant=True)
 per_tenant_graph = HnswConfigDiff(payload_m=16, m=0)
 ```
 
-> **Correction (to the video description):** the description says Notion AI uses one massive Qdrant collection filtered by `workspace_id`. He does not say this in the video, and Notion's own engineering article does not mention Qdrant: it says they moved their whole workload to a different vector database, turbopuffer. The general idea of separating data by workspace is real; the product detail is not supported. ([Notion: Two years of vector search](https://www.notion.com/blog/two-years-of-vector-search-at-notion))
+> **Watch out:** you may read that Notion AI uses one massive Qdrant collection filtered by `workspace_id`. Notion's own engineering article does not mention Qdrant: it says they moved their whole workload to a different vector database, turbopuffer. The general idea of separating data by workspace is real; the product detail is not supported. ([Notion: Two years of vector search](https://www.notion.com/blog/two-years-of-vector-search-at-notion))
 
 ## Full example
 
@@ -342,7 +314,7 @@ for company in ("akamai", "google", "microsoft"):
 print("leak test passed")
 ```
 
-Real output (I ran it; the in-memory version also prints a warning that payload indexes have no effect locally, which is fine):
+Real output (the in-memory version also prints a warning that payload indexes have no effect locally, which is fine):
 
 ```text
 NO FILTER (unsafe)
@@ -363,9 +335,11 @@ Look at the unfiltered result. The **top** match is a cancelled policy, and the 
 
 To use Qdrant Cloud, replace the client line with `QdrantClient(url=os.getenv("QDRANT_URL"), api_key=os.getenv("QDRANT_API_KEY"))` after `load_dotenv()`. To finish the RAG, join the returned texts and send them to Groq exactly as in Lesson 13.
 
-## Extra (not in the video): updating and deleting
+> **Model note:** Many older tutorials use `llama-3.3-70b-versatile` for that last step. Groq retired it on 16 August 2026 for free and developer accounts ([deprecations page](https://console.groq.com/docs/deprecations)). These notes use `openai/gpt-oss-120b`.
 
-The description mentions these, and interviews ask about them.
+## Updating and deleting
+
+Data changes after you upload it, and interviews ask how you handle that.
 
 | You want to | Use | Needs a new embedding? |
 |---|---|---|
@@ -415,11 +389,9 @@ google points    : 0 | all points: 1
 
 The first line shows a trap: the upsert forgot `company`, and the field disappeared. Upsert replaces the **whole** point, so always send the full payload.
 
-## The mini project he sets
+## Another use of payloads: finding the exact place
 
-[[0:00]](https://www.youtube.com/watch?v=ZCNayichcKE&t=0s)
-
-The video opens with an idea for the next project, a **YouTube Revisor**. Students remember that a question was covered somewhere in 100 videos but not where. So: get the transcript of every video, store it in Qdrant once, and keep the video link and timestamp in the payload. Ask "Where was sliding window explained?" and get back something like "video 12, at 30:07". It is a good example of a payload that is useful for more than filtering.
+A payload is useful for more than filtering. Suppose a team has recordings of 100 meetings. People remember that something was discussed, but not where. So: get the text of every recording, store it in Qdrant once, and keep the recording link and the time in the payload. Ask "Where did we discuss the refund policy?" and get back something like "meeting 12, at 30:07".
 
 ## Common mistakes
 
@@ -432,8 +404,6 @@ The video opens with an idea for the next project, a **YouTube Revisor**. Studen
 
 ## Interview questions
 
-**From the video**
-
 **1. What is HNSW?**
 Hierarchical Navigable Small World is a graph-based algorithm for finding close vectors quickly. Vectors are linked to their neighbours in layers. A search starts with long hops in the top layer, moves to the right region, then takes smaller steps until only a few candidates remain. It avoids comparing the query with every vector.
 
@@ -442,8 +412,6 @@ Hierarchical Navigable Small World is a graph-based algorithm for finding close 
 
 **3. Why create a payload index?**
 It is a prepared list of which points have which value, so Qdrant can apply a filter without reading every payload. Create one for each field you filter by, before uploading data. On Qdrant Cloud, filtering on an unindexed field is rejected by default.
-
-**From the video description and me**
 
 **4. How do you make sure a user sees only their own company's data?**
 Store a tenant ID in every point's payload and add a `must` condition on it to every search. The ID comes from the authenticated session, not from the request text. Put this in one shared function, add leak tests, and turn on `require_tenant_filter` as a safety net.

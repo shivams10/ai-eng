@@ -1,12 +1,8 @@
 # Lesson 2: Your first LLM call, and what happens inside it
 
-> **Video:** [Episode 02: Understand Your First LLM Call](https://www.youtube.com/watch?v=Vl2WcqdizZ0) · 43:43 · **Code:** [week1/day1](https://github.com/perryvegehan/padho_with_pratyush_Ai_Enginner/tree/main/week1/day1)
->
-> This video has no English captions, so these notes come from the Hindi auto-captions.
-
 ## In one minute
 
-Typing in ChatGPT and calling an LLM from Python are the same action done in two ways. In code you need an **API key**, a **client**, a **model name** and a list of **messages**. Each message has a **role** (who is speaking) and **content** (what they say). The reply is a large object; you mostly need two parts of it: **choices**, which holds the answer, and **usage**, which holds the token count. Before all that, the lesson explains virtual environments, which keep each project's packages separate.
+Typing in ChatGPT and calling an LLM from Python are the same action done in two ways. In code you need an **API key**, a **client**, a **model name** and a list of **messages**. Each message has a **role** (who is speaking) and **content** (what they say). The reply is a large object; you mostly need two parts of it: **choices**, which holds the answer, and **usage**, which holds the token count. Before the first call you also need a virtual environment, which keeps each project's packages separate.
 
 ## What you will learn
 
@@ -17,19 +13,15 @@ Typing in ChatGPT and calling an LLM from Python are the same action done in two
 - How to read the response: `choices` and `usage`
 - How to write, run and debug the full program
 
-## How to study this series
+## How to study these lessons
 
-*[0:00](https://www.youtube.com/watch?v=Vl2WcqdizZ0&t=0s)*
-
-Each video has a whiteboard part (the idea) and a laptop part (the code). He asks you not to skip the first part. The programs are only 30 to 40 lines, and in his view interviewers do not ask you to write them from memory; they ask what is happening inside and why. He also suggests writing notes by hand.
+Each topic has two parts: the idea and the code. Do not skip the idea. The programs here are short, and an interviewer is more likely to ask what is happening inside them, and why, than to ask you to write them from memory. Writing notes by hand can help.
 
 ## Virtual environments
 
-*[2:02](https://www.youtube.com/watch?v=Vl2WcqdizZ0&t=122s)*
-
 This is not an AI topic. It is normal practice in every software company.
 
-### The problem, with his GTA example
+### The problem, with a GTA example
 
 - GTA 5 needs driver version 2.0. Your laptop has 2.0, so it runs.
 - GTA 6 arrives and needs version 4.0. You upgrade the driver for the **whole laptop**. GTA 6 runs.
@@ -37,7 +29,7 @@ This is not an AI topic. It is normal practice in every software company.
 
 Two programs needed two versions of one thing, but the laptop held only one.
 
-Python has the same problem. Suppose your week 1 project uses version 2.0 of a package and week 2 needs 4.0. If you upgrade it for the whole computer, the week 1 project can break.
+Python has the same problem. Suppose project A uses version 2.0 of a package and project B needs 4.0. If you upgrade it for the whole computer, project A can break.
 
 ### The solution
 
@@ -45,20 +37,18 @@ A **virtual environment** is a private room for one project. It has its own Pyth
 
 ```
 WITHOUT venv                      WITH venv
-+----------------------+          week1/.venv          week2/.venv
++----------------------+          projectA/.venv       projectB/.venv
 | one Python           |          +---------------+    +---------------+
 | one version of each  |          | package 2.0   |    | package 4.0   |
 | package for everyone |          +---------------+    +---------------+
 +----------------------+          changes here do not touch the other room
 ```
 
-He says himself that the game example is not technically exact. A venv separates **Python packages**, not hardware drivers.
+The game example shows the idea but is not technically exact. A venv separates **Python packages**, not hardware drivers.
 
 You could work without a venv, and it may be fine for a while. Companies use one because this problem does appear sooner or later.
 
 ## What an LLM call needs
-
-*[8:05](https://www.youtube.com/watch?v=Vl2WcqdizZ0&t=485s)*
 
 **LLM** means Large Language Model: a program trained on huge amounts of text that writes text in reply. An **LLM call** is one request to it. Typing into ChatGPT's "Ask anything" box is an LLM call too. Here is how the two match:
 
@@ -72,31 +62,23 @@ You could work without a venv, and it may be fine for a while. Companies use one
 
 ### 1. API key
 
-*[8:05](https://www.youtube.com/watch?v=Vl2WcqdizZ0&t=485s)*
-
 A kind of password that tells Groq who is calling. You created it in [lesson 1](01-intro-and-setup.md).
 
 ### 2. Client
 
-*[9:05](https://www.youtube.com/watch?v=Vl2WcqdizZ0&t=545s)*
-
-In computing, a **client** asks and a **server** answers. Like a restaurant: you are the customer (client) and the kitchen is the server. Here your program is the client and Groq is the server. You create the client in one line using your key. After that line you are, in his words, at the point where the ChatGPT page is open and waiting for your question.
+In computing, a **client** asks and a **server** answers. Like a restaurant: you are the customer (client) and the kitchen is the server. Here your program is the client and Groq is the server. You create the client in one line using your key. After that line you are at the point where the ChatGPT page is open and waiting for your question.
 
 ### 3. Model
 
-*[10:07](https://www.youtube.com/watch?v=Vl2WcqdizZ0&t=607s)*
-
 One provider offers many models, so you must say which one. The name must match **exactly**. One wrong letter and the call fails. You find the names on the provider's [models page](https://console.groq.com/docs/models).
 
-His model is `llama-3.3-70b-versatile`. He points out the `70b`, which means 70 billion, and says that a bigger number generally means a more powerful model.
+A name often tells you the size. In `llama-3.3-70b-versatile`, for example, `70b` means 70 billion. A bigger number generally means a more powerful model.
 
-> **Correction:** later in the video ([29:19](https://www.youtube.com/watch?v=Vl2WcqdizZ0&t=1759s)) he says the reason bigger models are stronger is "tokens". The number does not count tokens. It counts **parameters**: the internal numbers the model learned during training. Meta describes this model as the 70B-parameter size ([model card](https://github.com/meta-llama/llama-models/blob/main/models/llama3_3/MODEL_CARD.md)). Also, more parameters usually helps, but it is not a rule. A newer small model can beat an older big one.
+> **Common misconception:** the number counts tokens. In fact it counts **parameters**: the internal numbers the model learned during training. Meta describes this model as the 70B-parameter size ([model card](https://github.com/meta-llama/llama-models/blob/main/models/llama3_3/MODEL_CARD.md)). Also, more parameters usually helps, but it is not a rule. A newer small model can beat an older big one.
 
-> **Model retired:** Groq shut this model down for free and developer accounts on 16 August 2026 ([deprecations page](https://console.groq.com/docs/deprecations)). The code below uses `openai/gpt-oss-120b`, which Groq recommends as a replacement.
+> **Model note:** many older tutorials use `llama-3.3-70b-versatile`. Groq retired it for free and developer accounts on 16 August 2026 ([deprecations page](https://console.groq.com/docs/deprecations)). These notes use `openai/gpt-oss-120b`, which Groq recommends as a replacement.
 
 ### 4. Messages: role and content
-
-*[11:10](https://www.youtube.com/watch?v=Vl2WcqdizZ0&t=670s)*
 
 You might expect to send only your question. In fact every message has two parts:
 
@@ -117,9 +99,7 @@ There are three roles:
 
 ## Why roles are needed: conversation has context
 
-*[12:10](https://www.youtube.com/watch?v=Vl2WcqdizZ0&t=730s)*
-
-**His example.** You open a new chat.
+**Example 1.** You open a new chat.
 
 1. You (`user`): *Who is Virat Kohli?*
 2. ChatGPT (`assistant`): *Virat Kohli is an Indian cricketer.*
@@ -129,11 +109,11 @@ Now imagine a stranger stops you on the road and asks only "What is his age?" Yo
 
 So the model must receive the whole conversation. It must also know *who said what*.
 
-**His second example** ([16:13](https://www.youtube.com/watch?v=Vl2WcqdizZ0&t=973s)). You sent some code, and ChatGPT also sent some code. Then you write, "The code you gave is wrong." Whose code? The roles settle it: "you" means the `assistant`, so the model checks its own code and not yours.
+**Example 2.** You sent some code, and ChatGPT also sent some code. Then you write, "The code you gave is wrong." Whose code? The roles settle it: "you" means the `assistant`, so the model checks its own code and not yours.
 
 ### The model has no memory of its own
 
-This point matters a lot later in the course. He mentions it briefly: if you build something like ChatGPT, *you* must store the replies and send everything again each time.
+This point matters a lot in later lessons: if you build something like ChatGPT, *you* must store the replies and send everything again each time.
 
 An LLM API is **stateless**, which means each call starts fresh, knowing nothing about earlier calls. The ChatGPT website feels like it remembers because its code re-sends the history for you.
 
@@ -150,13 +130,9 @@ If call 2 sent only the last line, the model would be that stranger on the road.
 
 ### The system role
 
-*[17:13](https://www.youtube.com/watch?v=Vl2WcqdizZ0&t=1033s)*
-
-His example: before an interview, some people tell ChatGPT, "I am giving an interview. Give every answer in one line." That sentence is not a question. It sets the behaviour for the whole chat, and that is the job of the `system` role. [Lesson 3](03-system-role-and-temperature.md) is about this.
+Example: before an interview, some people tell ChatGPT, "I am giving an interview. Give every answer in one line." That sentence is not a question. It sets the behaviour for the whole chat, and that is the job of the `system` role. [Lesson 3](03-system-role-and-temperature.md) is about this.
 
 ## What comes back: the response
-
-*[19:16](https://www.youtube.com/watch?v=Vl2WcqdizZ0&t=1156s)*
 
 Beginners expect to receive only the answer text. You receive a large object with many fields. Two matter now.
 
@@ -170,15 +146,13 @@ answer = response.choices[0].message.content
 
 Read it from left to right: the response → its list of choices → the first one → its message → the text.
 
-> **Extra (not in the video):** two details. (1) The parameter that asks for several answers is called `n`. Groq currently accepts only `n=1`; any other value returns an error ([API reference](https://console.groq.com/docs/api-reference)). (2) He also gives the example of Claude suggesting five video titles. That is *one* choice whose text contains five titles. It is not five choices.
+> **Going deeper:** two details. (1) The parameter that asks for several answers is called `n`. Groq currently accepts only `n=1`; any other value returns an error ([API reference](https://console.groq.com/docs/api-reference)). (2) If you ask for five blog titles and get five, that is *one* choice whose text contains five titles. It is not five choices.
 
 ### usage: what it cost
 
-*[20:16](https://www.youtube.com/watch?v=Vl2WcqdizZ0&t=1216s)*
+`usage` says how many **tokens** the call used. A token is a small piece of text, and providers charge by tokens. A common starting rule is about four letters per token. "I love you" is three tokens: `I`, `love`, `you`. The longer the text, the more tokens.
 
-`usage` says how many **tokens** the call used. A token is a small piece of text, and providers charge by tokens. His starting rule is about four letters per token, and "I love you" is three tokens: `I`, `love`, `you`. The longer the text, the more tokens.
-
-Why care, if Groq is free? Because most services are not. He gives about $2 per 1 million tokens as an example price. [Lesson 4](04-tokens-explained.md) covers tokens properly, and shows why the four-letter rule is only an average.
+Why care, if Groq is free? Because most services are not. A price might be, for example, about $2 per 1 million tokens. [Lesson 4](04-tokens-explained.md) covers tokens properly, and shows why the four-letter rule is only an average.
 
 ## The whole picture
 
@@ -197,13 +171,11 @@ sequenceDiagram
 
 ## Project setup for this lesson
 
-*[34:24](https://www.youtube.com/watch?v=Vl2WcqdizZ0&t=2064s)*
-
-Run these inside your `week1` folder:
+Run these inside the `ai-engineering` folder from lesson 1:
 
 ```bash
-uv init day1
-cd day1
+uv init lesson02
+cd lesson02
 uv venv --python 3.11
 ```
 
@@ -228,27 +200,25 @@ code hello_llm.py
 
 | Command | What it does |
 |---|---|
-| `uv init day1` | Creates the folder `day1` with starter project files |
+| `uv init lesson02` | Creates the folder `lesson02` with starter project files |
 | `uv venv --python 3.11` | Creates the private room, with Python 3.11 in it |
-| `Activate` | Walks into the room. `(day1)` appears at the start of the terminal line. `deactivate` walks out. |
+| `Activate` | Walks into the room. `(lesson02)` appears at the start of the terminal line. `deactivate` walks out. |
 | `uv add groq python-dotenv` | Installs two packages: one talks to Groq, one reads `.env` |
 
-**Extra (not in the video):**
+Two useful details:
 
-- He asks for Python 3.11, although lesson 1 installed 3.14. This works because uv downloads a missing Python version by itself ([uv docs](https://docs.astral.sh/uv/concepts/python-versions/)).
+- The command asks for Python 3.11, although you may have installed a newer one in lesson 1. This works because uv downloads a missing Python version by itself ([uv docs](https://docs.astral.sh/uv/concepts/python-versions/)).
 - You can skip activation. `uv run hello_llm.py` runs the file inside the project's environment directly.
 
 ### Where should `.env` be?
 
-*[37:25](https://www.youtube.com/watch?v=Vl2WcqdizZ0&t=2245s)*
+Leave it where it is, at the top of `ai-engineering`.
 
-He tells you to copy `.env` into the `day1` folder, and says you will otherwise get an error unless you deal with paths.
-
-> **Correction:** you do not need to copy it. When you run a script, `load_dotenv()` looks in the script's own folder, then the parent folder, then the one above, until it finds a `.env`. I tested this with the same layout (`.env` at the top, script in `week1/day1/`), and the key loaded. One `.env` at the top is also safer: fewer copies of a secret, and only one file to update. Copying works too, if you prefer it.
+> **Common misconception:** every project folder needs its own copy of `.env`. In fact you do not need to copy it. When you run a script, `load_dotenv()` looks in the script's own folder, then the parent folder, then the one above, until it finds a `.env`. In a test with this layout (`.env` at the top, script in `lesson02/`), the key loaded. One `.env` at the top is also safer: fewer copies of a secret, and only one file to update. Copying works too, if you prefer it.
 
 ## Full example
 
-Based on his `hello_llm.py`, tidied up.
+Save this as `hello_llm.py`.
 
 ```python
 import os
@@ -266,7 +236,7 @@ if not my_api_key:
 client = Groq(api_key=my_api_key)
 
 # 3. Model: the exact name matters
-model = "openai/gpt-oss-120b"  # the video uses llama-3.3-70b-versatile (retired)
+model = "openai/gpt-oss-120b"
 
 # 4. Messages: a LIST of dictionaries, each with role and content
 prompt = "Who is Virat Kohli? Answer in one sentence."
@@ -298,18 +268,14 @@ Total tokens:  143
 
 - `load_dotenv()` copies the values from `.env` into the program's environment, and `os.getenv(...)` reads one of them. The key never appears in the code.
 - `if not my_api_key` stops early with a clear message. Without it you would get a confusing error later.
-- `messages = [message]` has square brackets because Groq always wants a **list**, even for one message ([31:21](https://www.youtube.com/watch?v=Vl2WcqdizZ0&t=1881s)).
+- `messages = [message]` has square brackets because Groq always wants a **list**, even for one message.
 - `client.chat.completions.create(...)` is the actual call. The name `client` is your own variable; you could call it anything.
 
-His file also imports `Path` from `pathlib` but never uses it, so it is left out here.
+### When the model does not know
 
-### His test question, and a useful lesson in it
+Suppose you ask the model about a small coding institute in your town. It may answer confidently and get some of it wrong, for example by describing an IIT-JEE/NEET coaching centre. The model did not know, so it produced something that *sounded* likely. This is called a **hallucination**. RAG and evaluation (lessons [10](10-what-is-rag.md) to [16](16-rag-evaluation.md)) exist largely because of this problem.
 
-*[42:28](https://www.youtube.com/watch?v=Vl2WcqdizZ0&t=2548s)*
-
-He asks the model whether it knows "Padho with Pratyush". It answers confidently, and gets some of it wrong: it describes an IIT-JEE/NEET style channel. The model did not know, so it produced something that *sounded* likely. This is called a **hallucination**. Weeks 3 and 4 (RAG and evaluation) exist largely because of this problem.
-
-## Extra (not in the video): a second question that needs memory
+## A second question that needs memory
 
 This sends the Virat Kohli conversation properly, and then sends the question alone for comparison.
 
@@ -323,11 +289,9 @@ load_dotenv()
 client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 MODEL = "openai/gpt-oss-120b"
 
-
 def ask(messages):
     response = client.chat.completions.create(model=MODEL, messages=messages)
     return response.choices[0].message.content
-
 
 history = [{"role": "user", "content": "Who is Virat Kohli? One sentence."}]
 first_answer = ask(history)
@@ -347,16 +311,12 @@ WITH history:    Virat Kohli was born in Delhi, India.
 WITHOUT history: Could you tell me who you mean by "he"?
 ```
 
-## How he debugs an error
+## How to debug an error
 
-*[38:25](https://www.youtube.com/watch?v=Vl2WcqdizZ0&t=2305s) and [40:26](https://www.youtube.com/watch?v=Vl2WcqdizZ0&t=2426s)*
-
-His first run fails, and he leaves it in the video on purpose. He had written `"prompt"` as the dictionary key where the API expects `"content"`.
-
-His method is worth copying:
+Suppose your first run fails because you wrote `"prompt"` as the dictionary key where the API expects `"content"`. This method finds the fault:
 
 1. Read the error, and find the **line number**.
-2. Ask whether everything *before* that line works. He comments out the last two lines and runs again. It works, so the fault is in those two lines.
+2. Ask whether everything *before* that line works. Comment out the last lines, from the API call on, and run again. If it works now, the fault is in those lines.
 3. Look at what those lines use. Here, the message dictionary.
 4. Compare it with the documentation.
 
@@ -370,7 +330,7 @@ right = {"role": "user", "content": prompt}  # correct
 
 Your *variable* may have any name. The *dictionary keys* `role` and `content` are fixed by the API.
 
-He recommends that learners try to read an error themselves before pasting it into ChatGPT, because debugging is a skill you need.
+Try to read an error yourself before pasting it into ChatGPT, because debugging is a skill you need.
 
 ## Common mistakes
 
@@ -387,16 +347,16 @@ He recommends that learners try to read an error themselves before pasting it in
 
 ## Interview questions
 
-**1. What happens when you make an LLM call?** *(the main question he prepares you for)*
+**1. What happens when you make an LLM call?**
 My program creates a client with an API key and sends a request with the model name and a list of messages. The server checks the key, the text is turned into tokens, and the model generates the reply token by token. The response comes back as an object, where `choices` holds the answer and `usage` holds the token counts.
 
-**2. What comes back in an LLM response?** *(from the video)*
+**2. What comes back in an LLM response?**
 More than the text. The important parts are `choices`, a list of answers where I normally read `choices[0].message.content`, and `usage`, with input, output and total tokens. There is also extra information such as an ID, the model name and the reason the answer stopped.
 
-**3. Why does each message need a role?** *(from the video)*
+**3. Why does each message need a role?**
 The role tells the model who said what. In "the code you gave is wrong", the model needs roles to know which code was its own. The system role also separates the developer's instructions from the user's questions.
 
-**4. Why use a virtual environment?** *(from the video)*
+**4. Why use a virtual environment?**
 Different projects can need different versions of the same package. A venv gives each project its own set, so an upgrade in one cannot break another. It also lets teammates recreate the same setup.
 
 **5. How does ChatGPT remember what I said earlier?**
@@ -430,7 +390,6 @@ Code is shared, and a leaked key lets others use your quota or money. I keep it 
 
 ## Sources and further reading
 
-- [His code and notes for day 1](https://github.com/perryvegehan/padho_with_pratyush_Ai_Enginner/tree/main/week1/day1)
 - [Groq API reference](https://console.groq.com/docs/api-reference) and [Groq text chat guide](https://console.groq.com/docs/text-chat)
 - [Groq models](https://console.groq.com/docs/models) and [deprecations](https://console.groq.com/docs/deprecations)
 - [groq-python README](https://github.com/groq/groq-python)

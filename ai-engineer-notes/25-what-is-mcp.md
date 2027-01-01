@@ -1,7 +1,5 @@
 # Lesson 25: What is MCP (Model Context Protocol)?
 
-> **Video:** [Best Explanation Of MCP On The Internet](https://www.youtube.com/watch?v=XstMQwKpxcA) · 12:31 · **Code:** none (the code comes in [Lesson 26](26-build-mcp-server.md))
-
 ## In one minute
 
 An AI app such as Claude or ChatGPT needs thousands of outside tools: Gmail, Slack, GitHub, web search. Without a standard, the app's developers must write special code for each tool and fix it whenever the tool changes. **MCP (Model Context Protocol)** is a shared set of rules for this conversation. Each tool company puts its tools in an **MCP server**. Any AI app can ask that server "which tools do you have, and how do I call them?" and then call one. Anthropic released MCP in 2024, and other AI companies use it too.
@@ -12,47 +10,47 @@ An AI app such as Claude or ChatGPT needs thousands of outside tools: Gmail, Sla
 - What a protocol is
 - What an MCP server does, step by step
 - Why an AI app keeps working when a tool changes
-- **Extra:** host, client and server; transports; what the real messages look like
+- Host, client and server; transports; what the real messages look like
 
 ## The story: everyone speaks a different language
 
-[[0:00]](https://www.youtube.com/watch?v=XstMQwKpxcA&t=0s) Pratyush needs help at home.
+Imagine Arjun, who needs help at home.
 
 1. He needs a **driver**. A company offers a very good one, but the driver speaks French. He learns French.
-2. He needs a **cook**. [[1:00]](https://www.youtube.com/watch?v=XstMQwKpxcA&t=60s) Another company's cook speaks Japanese. He learns Japanese.
+2. He needs a **cook**. Another company's cook speaks Japanese. He learns Japanese.
 3. He needs a **cleaner**. That one speaks German. He learns German.
-4. [[2:00]](https://www.youtube.com/watch?v=XstMQwKpxcA&t=120s) Then the cook's company replaces the cook with someone who speaks Chinese. Learn another language!
+4. Then the cook's company replaces the cook with someone who speaks Chinese. Learn another language!
 
 He is tired of this, and so are the companies. Then a wise person says: *everyone agree on one language, English*. The workers can keep their own languages, but all of them also learn English. Now he learns one language once and can work with anybody.
 
 | In the story | In AI |
 |---|---|
-| Pratyush, who needs help | the AI app (Claude, ChatGPT, …) |
+| Arjun, who needs help | the AI app (Claude, ChatGPT, …) |
 | Driver, cook, cleaner | tools (web search, Gmail, Slack, …) |
 | French, Japanese, German | each tool's own API syntax |
 | The cook is replaced and the language changes | a company changes its API |
 | English | **MCP** |
 | The wise person | **Anthropic**, which created MCP in 2024 |
 
-[[3:02]](https://www.youtube.com/watch?v=XstMQwKpxcA&t=182s) "That is all MCP is", he says. The rest is detail.
+That is all MCP is. The rest is detail.
 
-> **Extra (not in the video):** Anthropic introduced MCP in November 2024. In December 2025 it gave the project to the [Agentic AI Foundation](https://www.anthropic.com/news/donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation), part of the Linux Foundation, co-founded with Block and OpenAI. So no single company owns it now. ChatGPT, Gemini and Microsoft Copilot support it.
+> **Going deeper:** Anthropic introduced MCP in November 2024. In December 2025 it gave the project to the [Agentic AI Foundation](https://www.anthropic.com/news/donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation), part of the Linux Foundation, co-founded with Block and OpenAI. So no single company owns it now. ChatGPT, Gemini and Microsoft Copilot support it.
 
 ## The problem in technical words
 
-[[3:02]](https://www.youtube.com/watch?v=XstMQwKpxcA&t=182s) In our own agents we wrote a Python function for each tool. For web search we had to learn Tavily's API: its function names, its arguments, its format. An **API** (application programming interface) is the way one program calls another.
+In our own agents we wrote a Python function for each tool. For web search we had to learn Tavily's API: its function names, its arguments, its format. An **API** (application programming interface) is the way one program calls another.
 
-[[4:05]](https://www.youtube.com/watch?v=XstMQwKpxcA&t=245s) Switch from Tavily to another search company (the captions say "Bravo", probably Brave) and the syntax is different, so you write the function again. For one small project that is fine. Now imagine you build Claude. Two problems appear.
+Switch from Tavily to another search company (Brave, for example) and the syntax is different, so you write the function again. For one small project that is fine. Now imagine you build Claude. Two problems appear.
 
-**Problem 1: too many tools.** Almost anything on the internet can be a tool: YouTube, Slack, Gmail, GitHub, Drive. If Claude's developers wrote one function for each, they would do nothing else, and the code would grow by lakhs of lines.
+**Problem 1: too many tools.** Almost anything on the internet can be a tool: Google Maps, Slack, Gmail, GitHub, Drive. If Claude's developers wrote one function for each, they would do nothing else, and the code would grow by lakhs of lines.
 
-**Problem 2: tools change.** [[5:05]](https://www.youtube.com/watch?v=XstMQwKpxcA&t=305s) Suppose Tavily's search takes three arguments today and two tomorrow. Tavily is free to do that. Claude's code still sends three, so the tool breaks, and Claude's developers must change the code and release a new version.
+**Problem 2: tools change.** Suppose Tavily's search takes three arguments today and two tomorrow. Tavily is free to do that. Claude's code still sends three, so the tool breaks, and Claude's developers must change the code and release a new version.
 
-> **Correction:** He describes this as Tavily working in "Opus 5.5" and needing "Opus 5.6" after the change. Opus is a *model*, and the code that calls tools is not inside the model. It is in the **application** around it, such as the Claude website or the desktop app. The model only writes "call this tool with these arguments". So a broken tool needs an app update, not a new model. His point still holds: without a standard, the app's developers must fix it every time. Source: [MCP architecture](https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture), where the AI *application* is the part that connects to servers.
+> **Common misconception:** When a tool changes, the AI company must release a new *model*, for example Opus 5.6 after Opus 5.5. In fact the code that calls tools is not inside the model. It is in the **application** around it, such as the Claude website or the desktop app. The model only writes "call this tool with these arguments". So a broken tool needs an app update, not a new model. The problem is still real: without a standard, the app's developers must fix it every time. Source: [MCP architecture](https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture), where the AI *application* is the part that connects to servers.
 
 ### The numbers
 
-*(Extra, not in the video.)* Say there are 5 AI apps and 100 tools.
+Say there are 5 AI apps and 100 tools.
 
 | | Connections to build |
 |---|---|
@@ -63,21 +61,21 @@ If one tool changes its API, then without MCP five apps must change their code. 
 
 ## What is a protocol?
 
-[[6:05]](https://www.youtube.com/watch?v=XstMQwKpxcA&t=365s) A protocol is a set of **rules for how two sides deal with each other**, like the VIP protocol when the Prime Minister visits somewhere.
+A protocol is a set of **rules for how two sides deal with each other**, like the VIP protocol when the Prime Minister visits somewhere.
 
-**The restaurant example.** [[8:10]](https://www.youtube.com/watch?v=XstMQwKpxcA&t=490s) There are countless restaurants. Each has its own menu and its own dishes. Still, if you can order at KFC, you can order at Domino's without taking a course. The *way* of ordering is the same everywhere:
+**The restaurant example.** There are countless restaurants. Each has its own menu and its own dishes. Still, if you can order at KFC, you can order at Domino's without any training. The *way* of ordering is the same everywhere:
 
 1. Ask for the menu.
 2. Order the dish you want.
 3. Pay and leave.
 
-No restaurant makes you dance first and wash the dishes before you may order. If one did, people would stop going there. [[11:12]](https://www.youtube.com/watch?v=XstMQwKpxcA&t=672s) It is the same with MCP. So many companies follow the rules that a tool which ignores them gets left out.
+No restaurant makes you dance first and wash the dishes before you may order. If one did, people would stop going there. It is the same with MCP. So many companies follow the rules that a tool which ignores them gets left out.
 
 The menus differ. The protocol is the same.
 
 ## How MCP works
 
-[[6:05]](https://www.youtube.com/watch?v=XstMQwKpxcA&t=365s) The tool company puts its tools into an **MCP server**. Then:
+The tool company puts its tools into an **MCP server**. Then:
 
 ```mermaid
 sequenceDiagram
@@ -93,7 +91,7 @@ sequenceDiagram
     S-->>A: results
 ```
 
-[[7:08]](https://www.youtube.com/watch?v=XstMQwKpxcA&t=428s) The same steps, next to the restaurant:
+The same steps, next to the restaurant:
 
 | Restaurant | MCP |
 |---|---|
@@ -103,19 +101,19 @@ sequenceDiagram
 | The kitchen cooks | The server runs its own code |
 | The food arrives | The result comes back |
 
-[[8:10]](https://www.youtube.com/watch?v=XstMQwKpxcA&t=490s) **When Tavily changes something**, for example a new tool or different arguments, it updates only its own MCP server. The next time Claude asks for the menu, it gets the new one. Claude's code doesn't change, and Tavily doesn't have to phone Anthropic first.
+**When Tavily changes something**, for example a new tool or different arguments, it updates only its own MCP server. The next time Claude asks for the menu, it gets the new one. Claude's code doesn't change, and Tavily doesn't have to phone Anthropic first.
 
-[[7:08]](https://www.youtube.com/watch?v=XstMQwKpxcA&t=428s) Each user can also connect different servers. You may need Gmail, a friend needs Slack, and a third person needs Tavily.
+Each user can also connect different servers. You may need Gmail, a friend needs Slack, and a third person needs Tavily.
 
-> **Correction (two words that get mixed up):** At one point he says the set of rules "is called an MCP server". Keep them apart:
+> **Common misconception:** "MCP" and "MCP server" mean the same thing. In fact they are different:
 > - **MCP** is the set of rules (the language).
 > - An **MCP server** is a *program* that follows those rules and offers tools.
 >
-> He also says to think of a server as a box, a computer that each company has. That is true for a company's remote server. But the official docs use "MCP server" for the [program, wherever it runs](https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture). In Lesson 26 the server is a small Python file on your own laptop.
+> People also think of a server as a box, a computer that each company has. That fits a company's remote server. But the official docs use "MCP server" for the [program, wherever it runs](https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture). In Lesson 26 the server is a small Python file on your own laptop.
 
 ## Do you have to use MCP?
 
-[[11:12]](https://www.youtube.com/watch?v=XstMQwKpxcA&t=672s) No. For a small project with two tools, writing the functions yourself is fine. MCP becomes useful as you grow: many tools, many apps, or tools you want to share with others.
+No. For a small project with two tools, writing the functions yourself is fine. MCP becomes useful as you grow: many tools, many apps, or tools you want to share with others.
 
 | Write a normal function when… | Use MCP when… |
 |---|---|
@@ -123,9 +121,7 @@ sequenceDiagram
 | you have two or three tools | you want tools that others already built |
 | you are learning how agents work | another team or company maintains the tool |
 
-*(The table is an extra.)*
-
-## Extra (not in the video): the correct names for the parts
+## The correct names for the parts
 
 Interviewers like these words.
 
@@ -144,7 +140,7 @@ Interviewers like these words.
 | **Client** | a small part inside the host that talks to **one** server |
 | **Server** | the program that offers tools |
 
-The video says "Claude asks the server". More exactly, the host's client asks, and the host shows the tool list to the LLM. The LLM never talks to the server directly.
+People often say "Claude asks the server". More exactly, the host's client asks, and the host shows the tool list to the LLM. The LLM never talks to the server directly.
 
 **A server can offer three things:**
 
@@ -172,13 +168,13 @@ Older tutorials mention a separate "SSE" transport. Claude Code's docs now call 
   "jsonrpc": "2.0",
   "id": 2,
   "method": "tools/call",
-  "params": { "name": "pratyush", "arguments": { "a": 10, "b": 30 } }
+  "params": { "name": "kitchen_tool", "arguments": { "a": 10, "b": 30 } }
 }
 ```
 
 You never write this by hand. The SDK (the ready-made library) does it.
 
-> **Extra (not in the video): safety.** MCP makes connecting easy, not safe. A local server is a normal program that can [read whatever your user account can read](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/local-server-security). Tool descriptions are also text that the model reads, so a bad server can hide instructions in them. Install only servers from publishers you can identify, and give each one the smallest access that works.
+> **Going deeper: safety.** MCP makes connecting easy, not safe. A local server is a normal program that can [read whatever your user account can read](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/local-server-security). Tool descriptions are also text that the model reads, so a bad server can hide instructions in them. Install only servers from publishers you can identify, and give each one the smallest access that works.
 
 ## Full example
 
@@ -200,27 +196,22 @@ from mcp.server import MCPServer
 # ---------- the tool company's side ----------
 v1 = MCPServer("Search_Company")
 
-
 @v1.tool()
 def free_search(query: str, max_results: int, language: str) -> str:
     """Basic web search."""
     return f"[v1] {max_results} results for '{query}' in {language}"
 
-
 v2 = MCPServer("Search_Company")       # months later: the syntax changed, a tool was added
-
 
 @v2.tool()
 def free_search(query: str, max_results: int) -> str:
     """Basic web search."""
     return f"[v2] {max_results} results for '{query}'"
 
-
 @v2.tool()
 def premium_search(query: str) -> str:
     """Deep web search for paid users."""
     return f"[v2] premium results for '{query}'"
-
 
 # ---------- the AI app's side: this function NEVER changes ----------
 async def ask_for_menu(server):
@@ -229,13 +220,11 @@ async def ask_for_menu(server):
             args = list(tool.input_schema["properties"])
             print(f"  {tool.name}({', '.join(args)}) - {tool.description}")
 
-
 async def main():
     print("Menu on Monday:")
     await ask_for_menu(v1)
     print("Menu after the company's update:")
     await ask_for_menu(v2)
-
 
 asyncio.run(main())
 ```
@@ -263,22 +252,22 @@ Menu after the company's update:
 
 ## Interview questions
 
-**1. What is MCP?** *(his)*
+**1. What is MCP?**
 MCP stands for Model Context Protocol. It is an open standard for how AI applications discover and call outside tools. Anthropic created it in 2024. Each tool provider runs an MCP server, and any AI app that supports MCP can use it.
 
-**2. Which problem does it solve?** *(his)*
+**2. Which problem does it solve?**
 Without it, every AI app needs its own code for every tool, and that code breaks when a tool's API changes. With MCP, the tool's owner describes the tools in one standard way, and all apps read that description.
 
-**3. What happens when a company changes its tool?** *(his)*
+**3. What happens when a company changes its tool?**
 It updates its own MCP server. The next time an AI app asks for the tool list, it gets the new names and arguments, so the app needs no new code.
 
-**4. Explain host, client and server.** *(extra)*
+**4. Explain host, client and server.**
 The host is the AI application, such as Claude Desktop. Inside it, one client is created for each connection. The server is the program that offers tools, resources and prompts, either on the same computer or on the internet.
 
-**5. How is MCP different from normal function calling?** *(extra)*
+**5. How is MCP different from normal function calling?**
 Function calling is how an LLM says "run this function with these arguments". MCP is how the app finds functions offered by others and runs them in a standard way. They work together: tools from an MCP server are shown to the LLM as callable functions.
 
-**6. Which transports does MCP have?** *(extra)*
+**6. Which transports does MCP have?**
 stdio for local servers, where the host starts the server as a child process, and Streamable HTTP for remote servers behind a URL. The older SSE transport is deprecated.
 
 ## Quick revision

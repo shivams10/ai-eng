@@ -1,7 +1,5 @@
 # Lesson 24: How to Evaluate an AI Agent
 
-> **Video:** [Enough For Any AI Agent Evaluation Interview | AI Engineer Series](https://www.youtube.com/watch?v=teKavsgzpyo) · 24:43 · **Code:** none (the video is theory)
-
 ## In one minute
 
 Normal software has one correct result, so it is easy to test. An AI agent can give a different answer each time, and several answers can be right, so "I ran it twice and it looked fine" is not a test. You check an agent at three levels: the **final outcome** (was the job done?), the **trajectory** (which path did it take?), and **single components** (does each complex tool work alone?). The checking is done by code, by another LLM acting as a judge, or by a human. All of it runs against a **golden dataset**: a list of situations where you write down in advance what the agent should do.
@@ -12,11 +10,11 @@ Normal software has one correct result, so it is easy to test. An AI agent can g
 - The three levels of evaluation, with a hotel-booking example
 - Who does the checking: code, LLM-as-a-judge, human
 - What a golden dataset contains and how big it should be
-- **Extra:** metrics, catching regressions, ready-made tools, and a working evaluator
+- Metrics, catching regressions, ready-made tools, and a working evaluator
 
 ## The five interview questions
 
-[[0:00]](https://www.youtube.com/watch?v=teKavsgzpyo&t=0s) He says interviewers ask about these five topics. The video's description lists them as:
+Interviewers often ask these five questions about agent evaluation:
 
 1. How would you evaluate an LLM agent in production?
 2. What is LLM-as-a-judge and what are its limitations?
@@ -24,11 +22,11 @@ Normal software has one correct result, so it is easy to test. An AI agent can g
 4. How do you build an evaluation dataset for an agent?
 5. How do you catch regressions when you change a prompt or a model?
 
-He also says nobody will ask anything beyond these. Treat that as encouragement, not a guarantee. In the video he covers why evaluation is hard, the levels, who does the checking, and the golden dataset. He doesn't reach regressions or the limits of LLM judges, so this note adds them as extras. All five are answered in [Interview questions](#interview-questions).
+This lesson explains what you need for all five. Short answers are in [Interview questions](#interview-questions).
 
 ## Why is evaluating agents hard?
 
-[[1:01]](https://www.youtube.com/watch?v=teKavsgzpyo&t=61s) Normal software is **deterministic**: the same input always gives the same result, and you know in advance what is correct.
+Normal software is **deterministic**: the same input always gives the same result, and you know in advance what is correct.
 
 **PhonePe example.** You send ₹100 to Rajesh. Only one result is right: ₹100 leaves your account *and* ₹100 reaches Rajesh.
 
@@ -41,26 +39,24 @@ He also says nobody will ask anything beyond these. Treat that as encouragement,
 
 So classic testing works: *unit tests* check one function, *integration tests* check several parts together.
 
-[[2:02]](https://www.youtube.com/watch?v=teKavsgzpyo&t=122s) An agent is **non-deterministic**. Ask ChatGPT "Who is Pratyush Narayan?" in two tabs:
+An agent is **non-deterministic**. Suppose Rohan Mehta (an invented person) is an engineer who also posts online. Ask ChatGPT "Who is Rohan Mehta?" in two tabs:
 
-- Tab 1: "a software engineer at Akamai, also a YouTuber"
+- Tab 1: "a software engineer at a cloud company, also a blogger"
 - Tab 2: "an Instagram creator with 250k followers"
 
 The two texts are different, yet both can be correct. Out of five answers, all five, three or none may be right. You can't write `assert answer == "..."` for that.
 
 **Interview answer in one line:** evaluating agents is hard because there is no single known correct output to compare with.
 
-> **Extra (not in the video):** There is a second reason. An agent works in many steps and also *changes things* (it books, refunds, emails). A small mistake in step 2 can spoil everything after it, and you can't see that from the final text alone.
+> **Going deeper:** There is a second reason. An agent works in many steps and also *changes things* (it books, refunds, emails). A small mistake in step 2 can spoil everything after it, and you can't see that from the final text alone.
 
 ## The three levels of evaluation
 
-[[4:02]](https://www.youtube.com/watch?v=teKavsgzpyo&t=242s) The example task for all levels:
+The example task for all levels:
 
 > "Book a three-star hotel in a city which has a beach."
 
 The agent has two tools: one that finds cities with a beach (like Google Maps) and one that searches and books hotels (like Paytm).
-
-> **Note on numbering:** In the video he starts with "level one", then calls the same thing "level zero", and calls the trajectory both "level one" and "level two". These notes use 1, 2, 3 throughout.
 
 ```
 Level 1  Final outcome   Was the job done?              ← look at the result
@@ -70,7 +66,7 @@ Level 3  Component       Does this one part work alone? ← look at one tool
 
 ### Level 1: the final outcome
 
-[[5:05]](https://www.youtube.com/watch?v=teKavsgzpyo&t=305s) Ignore how it was done. Check only the result. Here two things must both be true: it is a three-star hotel **and** the city has a beach.
+Ignore how it was done. Check only the result. Here two things must both be true: it is a three-star hotel **and** the city has a beach.
 
 | Booking | Three-star? | Beach? | Verdict |
 |---|---|---|---|
@@ -81,13 +77,13 @@ Level 3  Component       Does this one part work alone? ← look at one tool
 
 If level 1 fails, fix that first.
 
-> **Extra (not in the video):** Check the *real state*, not the agent's words. "Your hotel is booked!" is only text. The outcome is whether a booking exists in the system. Anthropic's evaluation guide [makes the same distinction](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents).
+> **Going deeper:** Check the *real state*, not the agent's words. "Your hotel is booked!" is only text. The outcome is whether a booking exists in the system. Anthropic's evaluation guide [makes the same distinction](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents).
 
 ### Level 2: the trajectory
 
-[[7:09]](https://www.youtube.com/watch?v=teKavsgzpyo&t=429s) **Trajectory** means path: which tools were called, in what order, with which arguments. The right answer can come from a bad path.
+**Trajectory** means path: which tools were called, in what order, with which arguments. The right answer can come from a bad path.
 
-[[8:10]](https://www.youtube.com/watch?v=teKavsgzpyo&t=490s) Two paths lead to the same booking (the numbers are his rough guesses):
+Two paths lead to the same booking (the numbers are rough guesses):
 
 | | Path 1: city first | Path 2: hotel first |
 |---|---|---|
@@ -96,19 +92,17 @@ If level 1 fails, fix that first.
 | Step 3 | book | book |
 | Work | small | huge and pointless |
 
-[[9:10]](https://www.youtube.com/watch?v=teKavsgzpyo&t=550s) Path 1 is better because there are always fewer cities than hotels. If your logs show path 2, correct the agent, for example with a line in the system prompt: "First choose a city, then search hotels only in that city."
+Path 1 is better because there are always fewer cities than hotels. If your logs show path 2, correct the agent, for example with a line in the system prompt: "First choose a city, then search hotels only in that city."
 
-> **Correction (slip of the tongue):** At [[10:11]](https://www.youtube.com/watch?v=teKavsgzpyo&t=611s) he says it is wrong if the log shows "trajectory one". He has just explained that trajectory one (city first) is the *better* path, so he means trajectory two.
-
-[[11:12]](https://www.youtube.com/watch?v=teKavsgzpyo&t=672s) **Other problems you find at level 2:**
+**Other problems you find at level 2:**
 
 - **Repeated calls.** The agent runs the city tool, gets 3,000 cities, then runs it again, and again. The answer is still right, but you paid three times.
 - **Loops.** It keeps calling the city tool until it runs out of attempts and never answers.
 - **Wrong arguments** or **a tool that was never called**.
 
-**His DSA comparison.** [[12:14]](https://www.youtube.com/watch?v=teKavsgzpyo&t=734s) First you ask whether the test cases passed. If yes, you ask *how*: brute force or an efficient solution? Level 1 is the first question and level 2 is the second.
+**Compare it with a coding problem.** First you ask whether the test cases passed. If yes, you ask *how*: brute force or an efficient solution? Level 1 is the first question and level 2 is the second.
 
-> **Extra (not in the video): don't demand one exact path.** There are often several good paths. Anthropic's guide says it is [often better to grade what the agent produced than the path it took](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents), because strict step checks also fail good solutions you didn't think of. A practical split:
+> **Going deeper: don't demand one exact path.** There are often several good paths. Anthropic's guide says it is [often better to grade what the agent produced than the path it took](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents), because strict step checks also fail good solutions you didn't think of. A practical split:
 >
 > - Be **strict** about safety steps ("a human must approve before a refund").
 > - Use **limits** for cost ("no more than 6 tool calls", "the same call never twice").
@@ -116,15 +110,15 @@ If level 1 fails, fix that first.
 
 ### Level 3: a single component
 
-[[13:14]](https://www.youtube.com/watch?v=teKavsgzpyo&t=794s) This is like a unit test in normal software. For a function `sum(a, b)` you test:
+This is like a unit test in normal software. For a function `sum(a, b)` you test:
 
 - `sum(3, 5)` must return 8. If it returns 9, the code is wrong.
 - `sum(3)` must be rejected, because one number is missing.
 - `sum(1, 2, 3)` must be rejected, because there is one too many.
 
-[[14:15]](https://www.youtube.com/watch?v=teKavsgzpyo&t=855s) An agent may have ten tools. A **calculator** is simple and little can go wrong. A **resume parser** (PDF in, JSON out) can fail in many places: reading the PDF, finding the details, writing valid JSON, returning it. So test the complex ones alone. Give the parser five or six resumes and check the results by hand.
+An agent may have ten tools. A **calculator** is simple and little can go wrong. A **resume parser** (PDF in, JSON out) can fail in many places: reading the PDF, finding the details, writing valid JSON, returning it. So test the complex ones alone. Give the parser five or six resumes and check the results by hand.
 
-[[15:15]](https://www.youtube.com/watch?v=teKavsgzpyo&t=915s) Passing level 3 does **not** mean the whole agent works. The parser may be perfect while the LLM calls it at the wrong time or with the wrong file.
+Passing level 3 does **not** mean the whole agent works. The parser may be perfect while the LLM calls it at the wrong time or with the wrong file.
 
 | What failed | Where to look |
 |---|---|
@@ -132,11 +126,9 @@ If level 1 fails, fix that first.
 | Level 2, level 3 passes | the prompt, tool descriptions, choice of model |
 | Level 1, levels 2 and 3 pass | your expected answer, or missing data |
 
-*(This table is an extra.)*
-
 ## Who does the checking?
 
-[[16:15]](https://www.youtube.com/watch?v=teKavsgzpyo&t=975s) Three kinds of checker:
+Three kinds of checker:
 
 ### 1. Code
 
@@ -144,9 +136,9 @@ For anything deterministic. `2 + 2` must be 4. Is the output valid JSON? Are the
 
 ### 2. LLM-as-a-judge
 
-[[17:15]](https://www.youtube.com/watch?v=teKavsgzpyo&t=1035s) For things you can't check with code. "Who is Pratyush Narayan?" comes out worded differently each time, so no string comparison works. You give the question and the answer to **another LLM** and ask whether it is correct, and perhaps for a score.
+For things you can't check with code. "Who is Rohan Mehta?" comes out worded differently each time, so no string comparison works. You give the question and the answer to **another LLM** and ask whether it is correct, and perhaps for a score.
 
-> **Extra (not in the video): the limits of LLM judges.** The paper that made this method popular, [Judging LLM-as-a-Judge](https://arxiv.org/abs/2306.05685), found that strong judges agree with humans more than 80% of the time, about as often as humans agree with each other. It also found clear weaknesses:
+> **Going deeper: the limits of LLM judges.** The paper that made this method popular, [Judging LLM-as-a-Judge](https://arxiv.org/abs/2306.05685), found that strong judges agree with humans more than 80% of the time, about as often as humans agree with each other. It also found clear weaknesses:
 >
 > | Weakness | What you can do |
 > |---|---|
@@ -159,7 +151,7 @@ For anything deterministic. `2 + 2` must be 4. Is the output valid JSON? Are the
 
 ### 3. Human review
 
-[[19:15]](https://www.youtube.com/watch?v=teKavsgzpyo&t=1155s) A person should look at the most complex and important part, which for him is the trajectory. Humans are the most reliable checkers and also the slowest.
+A person should look at the most complex and important part, which is usually the trajectory. Humans are the most reliable checkers and also the slowest.
 
 | Checker | Best for | Weakness |
 |---|---|---|
@@ -167,13 +159,13 @@ For anything deterministic. `2 + 2` must be 4. Is the output valid JSON? Are the
 | LLM judge | text quality, correctness of free text | can be wrong or biased, costs tokens |
 | Human | trajectories, unclear cases, checking the judge | slow and expensive |
 
-> **Extra (not in the video):** Part of the trajectory check can also be code. You saved the list of tool calls, so a program can compare it with the expected list. The full example below does this. People then only read the runs that failed or look strange.
+> **Going deeper:** Part of the trajectory check can also be code. You saved the list of tool calls, so a program can compare it with the expected list. The full example below does this. People then only read the runs that failed or look strange.
 
 ## The golden dataset
 
-[[19:15]](https://www.youtube.com/watch?v=teKavsgzpyo&t=1155s) A golden dataset is a list of test cases you write **before** judging the agent: "for this situation, my system should behave like this."
+A golden dataset is a list of test cases you write **before** judging the agent: "for this situation, my system should behave like this."
 
-**His example: a Zomato support agent.** What might a customer do?
+**Example: a Zomato support agent.** What might a customer do?
 
 - ask for a refund
 - cancel an order
@@ -183,7 +175,7 @@ For anything deterministic. `2 + 2` must be 4. Is the output valid JSON? Are the
 - ask for a Python program (people do!)
 - upload a photo
 
-[[20:15]](https://www.youtube.com/watch?v=teKavsgzpyo&t=1215s) For each case you write four things:
+For each case you write four things:
 
 | Field | Meaning | Refund example |
 |---|---|---|
@@ -192,17 +184,17 @@ For anything deterministic. `2 + 2` must be 4. Is the output valid JSON? Are the
 | **Expected arguments** | what goes into those tools | reason = "refund", the correct order ID |
 | **Success check** | how you know the job was done | ₹300 refunded after approval, or nothing refunded if the human said no |
 
-[[21:16]](https://www.youtube.com/watch?v=teKavsgzpyo&t=1276s) In this example the company's rule is that the agent may not give refunds alone. So three behaviours are wrong: refunding directly, refusing directly, and never asking a human.
+In this example the company's rule is that the agent may not give refunds alone. So three behaviours are wrong: refunding directly, refusing directly, and never asking a human.
 
-[[22:17]](https://www.youtube.com/watch?v=teKavsgzpyo&t=1337s) The arguments matter too. If the customer wants a refund and the agent tells the human "the customer wants to *cancel*", it used the right tool with the wrong argument. That is a fail.
+The arguments matter too. If the customer wants a refund and the agent tells the human "the customer wants to *cancel*", it used the right tool with the wrong argument. That is a fail.
 
-**How many cases?** [[23:18]](https://www.youtube.com/watch?v=teKavsgzpyo&t=1398s) There is no fixed number. Two may be enough for a tiny system, and a Zomato-size agent may need a thousand. Stop when you feel the important situations are covered. Nobody can think of everything.
+**How many cases?** There is no fixed number. Two may be enough for a tiny system, and a Zomato-size agent may need a thousand. Stop when you feel the important situations are covered. Nobody can think of everything.
 
-> **Extra (not in the video):** Anthropic suggests starting with [20–50 simple tasks taken from real failures](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents). Every time a user reports a mistake, add it as a new case. Include cases where the agent should do *nothing*, like the Python request.
+> **Going deeper:** Anthropic suggests starting with [20–50 simple tasks taken from real failures](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents). Every time a user reports a mistake, add it as a new case. Include cases where the agent should do *nothing*, like the Python request.
 
-## Extra (not in the video): metrics
+## Metrics
 
-The description lists these, but the video doesn't explain them.
+These numbers summarise a whole evaluation run:
 
 | Metric | Formula | Level |
 |---|---|---|
@@ -238,7 +230,6 @@ START = {
     "A4": {"status": "cooking", "refunded": 0},
 }
 
-
 class World:
     """Fresh copy of the data for every test, plus a log of every tool call."""
 
@@ -258,7 +249,6 @@ class World:
         self.trace.append(("cancel_order", {"order_id": order_id}))
         self.orders[order_id]["status"] = "cancelled"
 
-
 # ---------------- two versions of the agent (if/else stands in for the LLM) ----------------
 def agent_v1(world, request):
     """Bug: gives refunds without asking a human."""
@@ -267,14 +257,12 @@ def agent_v1(world, request):
     elif request["intent"] == "cancel":
         world.cancel_order(request["order_id"])
 
-
 def agent_v2(world, request):
     """The prompt was changed to 'always ask a human first'. Refunds are fixed, but..."""
     if request["intent"] in ("refund", "cancel"):
         approved = world.ask_human(request["order_id"], request["intent"], request.get("amount", 0))
         if approved and request["intent"] == "refund":
             world.issue_refund(request["order_id"], request["amount"])
-
 
 # ---------------- the golden dataset ----------------
 GOLDEN = [
@@ -297,7 +285,6 @@ GOLDEN = [
      "success": lambda orders: orders == START},
 ]
 
-
 # ---------------- the evaluator ----------------
 def evaluate(agent):
     rows = []
@@ -314,7 +301,6 @@ def evaluate(agent):
         })
     return rows
 
-
 def report(title, rows):
     print(title)
     print(f"  {'case':<16}{'outcome':<9}{'tools':<7}{'args':<6}steps")
@@ -325,7 +311,6 @@ def report(title, rows):
     print(f"  task success {sum(r['outcome'] for r in rows) / n:.0%}, "
           f"tool accuracy {sum(r['tools'] for r in rows) / n:.0%}, "
           f"average steps {sum(r['steps'] for r in rows) / n:.2f}\n")
-
 
 old, new = evaluate(agent_v1), evaluate(agent_v2)
 report("VERSION 1", old)
@@ -390,7 +375,6 @@ Rules:
 
 Reply as JSON: {{"reason": "<one sentence>", "verdict": "pass" or "fail"}}"""
 
-
 def judge(question, facts, answer):
     reply = Groq().chat.completions.create(
         model="openai/gpt-oss-120b",
@@ -404,7 +388,6 @@ def judge(question, facts, answer):
         raise ValueError(f"Judge returned something unexpected: {result}")
     return result
 
-
 if __name__ == "__main__":
     print(judge(
         question="What is the Eiffel Tower's height?",
@@ -415,7 +398,7 @@ if __name__ == "__main__":
 
 A good judge should fail this answer: the height is right, but the sentence about Patna is not in the reference facts.
 
-> **Extra (not in the video): ready-made tools.** He promises to show tools in a later video (see [Lesson 27](27-eval-observability-guardrails.md)).
+> **Going deeper: ready-made tools.** You don't have to build everything yourself ([Lesson 27](27-eval-observability-guardrails.md) has more on tools).
 >
 > | Tool | What it offers for agents |
 > |---|---|
@@ -435,27 +418,25 @@ A good judge should fail this answer: the height is right, but the sentence abou
 
 ## Interview questions
 
-The first five are the list for this video. Answers that go beyond it are marked.
-
 **1. How would you evaluate an LLM agent in production?**
-At three levels: final outcome, trajectory and single components. I build a golden dataset with inputs, expected tools, expected arguments and a success check, and use code, an LLM judge and human review to grade it. *(Extra:)* In production I also log every run, review a sample, track cost and latency, and add every real failure to the dataset.
+At three levels: final outcome, trajectory and single components. I build a golden dataset with inputs, expected tools, expected arguments and a success check, and use code, an LLM judge and human review to grade it. In production I also log every run, review a sample, track cost and latency, and add every real failure to the dataset.
 
 **2. What is LLM-as-a-judge and what are its limitations?**
-One LLM grades another system's output when code can't, for example free text with many correct wordings. *(Extra:)* It can prefer longer answers, a certain position or its own style, and it can be wrong about facts. So I give it reference facts and a clear pass/fail rule, and compare its verdicts with human labels.
+One LLM grades another system's output when code can't, for example free text with many correct wordings. It can prefer longer answers, a certain position or its own style, and it can be wrong about facts. So I give it reference facts and a clear pass/fail rule, and compare its verdicts with human labels.
 
 **3. What is the difference between output and trajectory evaluation?**
 Output evaluation asks whether the job was done. Trajectory evaluation asks how: which tools, in what order, with what arguments, and how many times. An agent can pass the first and fail the second, for example by refunding money without the required approval.
 
 **4. How do you build an evaluation dataset for an agent?**
-List the situations users can create, including strange ones, and write the input, expected tools, expected arguments and success check for each. The size depends on the system. *(Extra:)* I would start with 20–50 cases from real failures and keep adding.
+List the situations users can create, including strange ones, and write the input, expected tools, expected arguments and success check for each. The size depends on the system. I would start with 20–50 cases from real failures and keep adding.
 
-**5. How do you catch regressions when you change a prompt or a model?** *(answer is extra)*
+**5. How do you catch regressions when you change a prompt or a model?**
 Run the same golden dataset before and after the change and compare case by case. The total can stay the same while one case breaks. I would run this automatically on every change and run each case several times.
 
-**6. Why don't normal unit tests work for an agent?** *(his)*
+**6. Why don't normal unit tests work for an agent?**
 They need one known correct output. An agent's output changes from run to run, and several outputs can be correct. Unit tests still work well for the deterministic parts, such as a calculator tool.
 
-**7. What is the difference between pass@k and pass^k?** *(extra)*
+**7. What is the difference between pass@k and pass^k?**
 pass@k is the chance that at least one of k attempts succeeds. pass^k is the chance that all k succeed. Customer-facing agents need a high pass^k, because every customer should get a correct result.
 
 ## Quick revision
@@ -473,7 +454,7 @@ pass@k is the chance that at least one of k attempts succeeds. pass^k is the cha
 
 ## Practice
 
-1. **Homework from the description:** take your LangGraph agent, write 10 test cases with expected tool calls, add one LLM-as-a-judge check, and print a success rate.
+1. Take your LangGraph agent, write 10 test cases with expected tool calls, add one LLM-as-a-judge check, and print a success rate.
 2. Write `agent_v3` in the example so that all four cases pass.
 3. Add a case "I want to talk to a human" to `GOLDEN`. What are the expected tools and the success check?
 4. Add a level-2 check that fails when the same tool is called twice with the same arguments.

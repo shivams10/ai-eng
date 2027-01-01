@@ -1,7 +1,5 @@
 # Lesson 15: Chunking Strategies for RAG
 
-> **Video:** [Chunking Strategies for RAG | Free AI Engineer Course | 8 Weeks](https://www.youtube.com/watch?v=bm_0jH5ve8U) · 28:53 · **Code:** shown in Google Colab; I did not find it in the course repo, so the code below is rebuilt from what he explains
-
 ## In one minute
 
 **Chunking** means cutting a big document into smaller pieces so that each piece gets its own embedding. It decides what your RAG can find: if a sentence is cut in the wrong place, the right answer may never reach the LLM. The video covers four strategies: fixed size, paragraph, recursive and semantic. None is "the best". You choose by looking at your data, and you check the choice with RAG evaluation (Lesson 16).
@@ -16,8 +14,6 @@
 - How to do it with LangChain's text splitters
 
 ## What is chunking and why do we need it?
-
-[[1:00]](https://www.youtube.com/watch?v=bm_0jH5ve8U&t=60s)
 
 Until now the knowledge base was six lines, and each line made sense alone. One line became one vector. Easy.
 
@@ -35,19 +31,15 @@ Big document --> [chunk 1] [chunk 2] [chunk 3] ... --> one vector for each chunk
 
 He compares chunking to data structures in DSA. Nobody can give you a list saying "for these 100 problems use an array". You learn what each one does, then choose for the problem in front of you. So understand it, do not memorise it.
 
-> **Extra (not in the video):** "one vector for the whole book" is not only a bad choice, it does not work with the model used in this course. `all-MiniLM-L6-v2` reads at most **256 tokens** (roughly 200 English words) and silently ignores the rest. I tested this: I embedded a 422-token text, then added "The man who did the crime was John." at the end and embedded it again. The two vectors were **identical**. The last sentence was never read, and there was no error. ([Model card](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2))
+> **Going deeper:** "one vector for the whole book" is not only a bad choice, it does not work with the model used in this course. `all-MiniLM-L6-v2` reads at most **256 tokens** (roughly 200 English words) and silently ignores the rest. I tested this: I embedded a 422-token text, then added "The man who did the crime was John." at the end and embedded it again. The two vectors were **identical**. The last sentence was never read, and there was no error. ([Model card](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2))
 
 ## Strategy 1: Fixed size
-
-[[5:02]](https://www.youtube.com/watch?v=bm_0jH5ve8U&t=302s)
 
 **Rule:** cut every N words (or characters), whatever is there.
 
 His analogy is a fairground ride built for people who are 4 feet tall. A 6-foot person arrives, and the operator saws them at 4 feet so that they fit. No sane operator would do that, but fixed-size chunking does exactly this to sentences.
 
 ### The "John" example
-
-[[6:02]](https://www.youtube.com/watch?v=bm_0jH5ve8U&t=362s)
 
 The most important sentence in a mystery novel is:
 
@@ -74,8 +66,6 @@ The useless chunk even scores higher than the full sentence. A high similarity s
 
 ### Too small and too big
 
-[[8:05]](https://www.youtube.com/watch?v=bm_0jH5ve8U&t=485s)
-
 The second problem is choosing N. Why 50 and not 500?
 
 | | What goes wrong |
@@ -83,9 +73,9 @@ The second problem is choosing N. Why 50 and not 500?
 | **Too small** (10 words) | A chunk holds no complete thought. It leaves you in suspense, like "The man who did the crime was" |
 | **Too big** (5,000 words) | One chunk mixes ten ideas or plot twists, so the one you need is hard to find |
 
-> **Correction:** He adds that a bigger chunk needs a bigger embedding array ([[9:06]](https://www.youtube.com/watch?v=bm_0jH5ve8U&t=546s)). The array size does not depend on your chunk. It is fixed by the model: MiniLM always gives 384 numbers, for 5 words or 200. The intuition behind his point is right, though: one fixed-size array cannot describe ten ideas well. The meaning gets **diluted**, and text beyond the model's limit is dropped.
+> **Correction:** He adds that a bigger chunk needs a bigger embedding array. The array size does not depend on your chunk. It is fixed by the model: MiniLM always gives 384 numbers, for 5 words or 200. The intuition behind his point is right, though: one fixed-size array cannot describe ten ideas well. The meaning gets **diluted**, and text beyond the model's limit is dropped.
 
-> **Extra (not in the video): dilution, measured.** I put unrelated sentences about the house, the rain and the garden before the John sentence and compared each version with "Who did the crime?":
+> **Going deeper: dilution, measured.** I put unrelated sentences about the house, the rain and the garden before the John sentence and compared each version with "Who did the crime?":
 >
 > | Unrelated text added | Similarity |
 > |---|---|
@@ -98,8 +88,6 @@ The second problem is choosing N. Why 50 and not 500?
 
 ## Strategy 2: Paragraph (separator-based)
 
-[[9:06]](https://www.youtube.com/watch?v=bm_0jH5ve8U&t=546s)
-
 **Rule:** cut where a paragraph ends. A **separator** is the character or characters you cut at. For paragraphs it is an empty line, written `\n\n` in code (`\n` means "new line").
 
 **Why it is better:** writers keep one idea in one paragraph. Nobody starts a new paragraph between "was" and "John". So the meaning survives.
@@ -109,8 +97,6 @@ The second problem is choosing N. Why 50 and not 500?
 **Use it when** your paragraphs are all about the same, sensible size.
 
 ## Strategy 3: Recursive
-
-[[12:07]](https://www.youtube.com/watch?v=bm_0jH5ve8U&t=727s)
 
 **Rule:** keep a **list** of separators in order of preference, and a maximum size. Try the first separator. If a piece is still too big, cut that piece with the next separator, and so on.
 
@@ -129,11 +115,9 @@ His example, with a maximum of about 500 lines: the 20-line paragraph is fine an
 
 So recursive chunking is an improved version of paragraph chunking: it respects natural breaks **and** controls the size.
 
-> **Extra (not in the video):** after cutting, LangChain's splitter also **joins** small neighbouring pieces again as long as they fit in the maximum size. Otherwise you would get hundreds of tiny chunks. Also, the size is a real upper limit: he says a piece of 510 is fine with a limit of 500, but the library would cut it.
+> **Going deeper:** after cutting, LangChain's splitter also **joins** small neighbouring pieces again as long as they fit in the maximum size. Otherwise you would get hundreds of tiny chunks. Also, the size is a real upper limit: he says a piece of 510 is fine with a limit of 500, but the library would cut it.
 
 ### Chunking code
-
-[[15:08]](https://www.youtube.com/watch?v=bm_0jH5ve8U&t=908s)
 
 Documents are not always prose. For Python code:
 
@@ -172,8 +156,6 @@ The real list uses classes, functions, empty lines and then lines. It has no `if
 
 ## Overlap
 
-[[18:09]](https://www.youtube.com/watch?v=bm_0jH5ve8U&t=1089s)
-
 Even recursive chunking sometimes cuts a sentence badly. **Overlap** means the end of one chunk is repeated at the start of the next one.
 
 ```text
@@ -190,8 +172,6 @@ Overlap has a price: repeated text means more chunks to store, and sometimes the
 
 ## Strategy 4: Semantic
 
-[[20:10]](https://www.youtube.com/watch?v=bm_0jH5ve8U&t=1210s)
-
 *Semantic* means "about meaning". **Rule:** start a new chunk where the topic changes. There is no fixed size, and a tool does the work, not you.
 
 His example is one paragraph from an Apple report:
@@ -200,7 +180,7 @@ His example is one paragraph from an Apple report:
 
 All three sentences sit together, so paragraph chunking keeps them as one. But the first two are about the phone and the last is about company finances. Semantic chunking makes two chunks.
 
-> **Extra (not in the video): how does a tool notice the change?** It embeds each sentence and compares each one with the next. Where the similarity drops, it cuts. Here is the whole idea in a few lines:
+> **Going deeper: how does a tool notice the change?** It embeds each sentence and compares each one with the next. Where the similarity drops, it cuts. Here is the whole idea in a few lines:
 
 ```python
 from sentence_transformers import SentenceTransformer
@@ -245,8 +225,6 @@ I picked 0.25 after seeing the numbers. Choosing a threshold that works on a who
 
 ## Which one is the best?
 
-[[21:11]](https://www.youtube.com/watch?v=bm_0jH5ve8U&t=1271s)
-
 **There is no best strategy.** He is firm about this, because it is an interview trap. It is like asking for the best data structure. There are more than four methods, and you can invent your own. If your data is ruined by cutting, do not cut it at all.
 
 | Your data | A sensible first try |
@@ -262,8 +240,6 @@ The first try is only a start. Measure it, change it, measure again. That is tri
 
 ## The LangChain code he shows
 
-[[23:11]](https://www.youtube.com/watch?v=bm_0jH5ve8U&t=1391s)
-
 Install: `uv add langchain-text-splitters`
 
 Two classes cover the first three strategies:
@@ -275,9 +251,9 @@ Two classes cover the first three strategies:
 
 `chunk_size` and `chunk_overlap` count **characters**, not words. A space counts too. In his overlap demo, `chunk_overlap=20` repeats about three words, because 20 characters is about three words.
 
-> **Correction 1:** He says the paragraph splitter will cut a paragraph in the middle when it is longer than `chunk_size` ([[26:13]](https://www.youtube.com/watch?v=bm_0jH5ve8U&t=1573s)). It does not. `CharacterTextSplitter` only cuts at the separator you gave it. A long paragraph stays whole, and you get a warning. In the run below, a limit of 100 produced a chunk of 191 with the message `Created a chunk of size 191, which is longer than the specified 100`. This is exactly why the recursive splitter exists.
+> **Correction 1:** He says the paragraph splitter will cut a paragraph in the middle when it is longer than `chunk_size`. It does not. `CharacterTextSplitter` only cuts at the separator you gave it. A long paragraph stays whole, and you get a warning. In the run below, a limit of 100 produced a chunk of 191 with the message `Created a chunk of size 191, which is longer than the specified 100`. This is exactly why the recursive splitter exists.
 
-> **Correction 2:** He says the recursive splitter already knows about full stops and commas ([[24:11]](https://www.youtube.com/watch?v=bm_0jH5ve8U&t=1451s)). Its default list is only `["\n\n", "\n", " ", ""]`: paragraph, line, space, single character. It has no full stop or comma, so by default it can cut in the middle of a sentence. To cut at sentence ends, add that separator yourself, as in the example below. ([LangChain docs](https://docs.langchain.com/oss/python/integrations/splitters/recursive_text_splitter))
+> **Correction 2:** He says the recursive splitter already knows about full stops and commas. Its default list is only `["\n\n", "\n", " ", ""]`: paragraph, line, space, single character. It has no full stop or comma, so by default it can cut in the middle of a sentence. To cut at sentence ends, add that separator yourself, as in the example below. ([LangChain docs](https://docs.langchain.com/oss/python/integrations/splitters/recursive_text_splitter))
 
 ## Full example
 
@@ -366,7 +342,7 @@ What to notice:
 - **Recursive (default)** really did cut before "John" (chunk 3). Chunk 4 repeats "did the crime was", so the name can still be found. Small changes in settings move the cuts, so whether a key sentence survives is partly luck (see Practice 1).
 - **Recursive with sentence ends** is the cleanest: every chunk is made of whole sentences.
 
-## Extra (not in the video): choosing chunk size
+## Choosing chunk size
 
 **Think in tokens, not characters.** Models read tokens (Lesson 4), and their limits are in tokens. In English, 1 token is roughly 4 characters, so 500 tokens is about 2,000 characters. LangChain can count tokens for you:
 

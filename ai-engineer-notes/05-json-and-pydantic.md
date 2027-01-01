@@ -1,7 +1,5 @@
 # Lesson 5: Structured output with JSON and Pydantic
 
-> **Video:** [Ep:05-Pydantic+JSON](https://www.youtube.com/watch?v=j7Re_09T-co) · 39:58 · **Code:** [week1/day4](https://github.com/perryvegehan/padho_with_pratyush_Ai_Enginner/tree/main/week1/day4)
-
 ## In one minute
 
 An LLM normally replies with a paragraph. That is fine for a person, but in real products another *program* usually reads the reply, and programs are bad at pulling facts out of paragraphs. So we ask for **structured output**: the same information in a fixed format. The usual format is **JSON**, which is simple labelled data. **Pydantic** is a Python library where you describe exactly which fields you want. You send that description to the LLM, switch on JSON mode, and turn the reply into a Python object you can use as `ticket.email`.
@@ -17,7 +15,7 @@ An LLM normally replies with a paragraph. That is fine for a person, but in real
 
 ## The problem: text is for humans
 
-*[2:01](https://www.youtube.com/watch?v=j7Re_09T-co&t=121s) to [13:05](https://www.youtube.com/watch?v=j7Re_09T-co&t=785s)*
+* to*
 
 Until now you sent a string (text), received a string, printed it and read it yourself. That works when a human is at the end.
 
@@ -40,13 +38,13 @@ Email is abc@gmail.com. The issue is about electronics.
 
 The information is there, but imagine writing code to pull it out. You would search for "Name", skip the stars, skip the colon or perhaps "is", and find where the value ends. Picking text apart like this is called **parsing**. And next time the model may say "Customer: Pratyush", and your code breaks.
 
-He shows this live ([31:17](https://www.youtube.com/watch?v=j7Re_09T-co&t=1877s)). The reply begins with "Here is the personal information", with one star before each name. When he raises the temperature and runs it again, there are two stars before and after. Same prompt, different shape.
+He shows this live. The reply begins with "Here is the personal information", with one star before each name. When he raises the temperature and runs it again, there are two stars before and after. Same prompt, different shape.
 
 **His warning:** the developer who has to use your output will be angry with you, and will spend more than half their time on parsing.
 
 ### The watchman
 
-*[18:09](https://www.youtube.com/watch?v=j7Re_09T-co&t=1089s)*
+**
 
 A watchman notes every visitor. He can write in two ways:
 
@@ -60,7 +58,7 @@ The second one is **structured output**: every entry has the same labelled parts
 
 ## JSON
 
-*[13:05](https://www.youtube.com/watch?v=j7Re_09T-co&t=785s)*
+**
 
 **JSON** stands for JavaScript Object Notation. It was not invented for LLMs. Computers in different cities, running different languages, have long needed a shared way to exchange data, and JSON became the common choice.
 
@@ -89,13 +87,12 @@ You may hear "JSON file", as he says too. JSON is a text *format*. It can be in 
 
 ## Pydantic: describe what you want
 
-*[21:11](https://www.youtube.com/watch?v=j7Re_09T-co&t=1271s)*
+**
 
 How do you tell a program "I need exactly these fields, and nothing else"? With **Pydantic**, a Python library that describes data and checks it.
 
 ```python
 from pydantic import BaseModel
-
 
 class Ticket(BaseModel):
     name: str
@@ -113,7 +110,7 @@ The customer may also write their father's name, their address or their Aadhaar 
 
 ### Schema: the same description, for the LLM
 
-*[23:12](https://www.youtube.com/watch?v=j7Re_09T-co&t=1392s)*
+**
 
 The LLM cannot see your Python class. So we turn the class into a **schema**, which is a written description of the shape of the data. He calls it a framework.
 
@@ -122,12 +119,10 @@ import json
 
 from pydantic import BaseModel
 
-
 class Ticket(BaseModel):
     name: str
     email: str
     issue: str
-
 
 print(json.dumps(Ticket.model_json_schema(), indent=2))
 ```
@@ -164,7 +159,7 @@ It says: an object with three text properties, all required. Think of a blank fo
 
 ## Asking the LLM for JSON
 
-*[24:13](https://www.youtube.com/watch?v=j7Re_09T-co&t=1453s)*
+**
 
 Two things are needed **together**.
 
@@ -206,7 +201,7 @@ flowchart LR
 
 ## Reading the JSON in Python
 
-*[37:22](https://www.youtube.com/watch?v=j7Re_09T-co&t=2242s)*
+**
 
 The reply *looks* like a dictionary, but it is still a string. Two steps make it useful:
 
@@ -215,12 +210,10 @@ import json
 
 from pydantic import BaseModel
 
-
 class Ticket(BaseModel):
     name: str
     email: str
     issue: str
-
 
 # Pretend this text came back from the LLM
 raw_json = '{"name": "Pratyush", "email": "abc@gmail.com", "issue": "iPhone not working"}'
@@ -246,11 +239,11 @@ abc@gmail.com
 
 On the board he writes `data_file.phone` straight after loading the JSON. In Python, a dictionary needs square brackets: `data["phone"]`. The dot style works only after you create the Pydantic object, and that is what his real code does.
 
-**Extra (not in the video):** `Ticket.model_validate_json(raw_json)` does both steps in one line.
+**Going deeper:** `Ticket.model_validate_json(raw_json)` does both steps in one line.
 
 ## Two errors he meets, and what they teach
 
-*[35:21](https://www.youtube.com/watch?v=j7Re_09T-co&t=2121s)*
+**
 
 **Error 1:** `type object 'Ticket' has no attribute 'model_json_schema'`
 
@@ -278,15 +271,13 @@ if not my_api_key:
     raise ValueError("GROQ_API_KEY not found. Check your .env file.")
 
 client = Groq(api_key=my_api_key)
-MODEL = "openai/gpt-oss-120b"  # the video uses llama-3.3-70b-versatile (retired)
-
+MODEL = "openai/gpt-oss-120b"
 
 # 1. The fields we want, and nothing else
 class Ticket(BaseModel):
     name: str
     email: str
     issue: str
-
 
 # 2. Tell the model about them (the word JSON must appear)
 system_prompt = f"""
@@ -342,7 +333,7 @@ Differences from his code: `temperature=0` (his description recommends it for ex
 
 ## Going further
 
-**Extra (not in the video).** The video description mentions `Literal` types and validation errors, but they are not shown in the video.
+**Going deeper:** The video description mentions `Literal` types and validation errors, but they are not shown in the video.
 
 ### Limit the allowed values
 
@@ -353,12 +344,10 @@ from typing import Literal
 
 from pydantic import BaseModel, ValidationError
 
-
 class Ticket(BaseModel):
     name: str
     email: str | None  # None when the customer gave no email
     category: Literal["electronics", "food", "other"]
-
 
 answers = {
     "good": '{"name": "Pratyush", "email": null, "category": "electronics"}',
@@ -413,14 +402,12 @@ from pydantic import BaseModel, ConfigDict
 load_dotenv()
 client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
-
 class Ticket(BaseModel):
     model_config = ConfigDict(extra="forbid")  # strict mode requires this
 
     name: str
     email: str | None  # may be null, but must always be present
     category: Literal["electronics", "food", "other"]
-
 
 response = client.chat.completions.create(
     model="openai/gpt-oss-120b",
@@ -452,7 +439,7 @@ Learn JSON mode first, because it works everywhere. Use strict mode when your mo
 
 ## His homework: a resume checker
 
-*[1:01](https://www.youtube.com/watch?v=j7Re_09T-co&t=61s) and [38:22](https://www.youtube.com/watch?v=j7Re_09T-co&t=2302s)*
+* and*
 
 Build a small tool for an HR person:
 
@@ -524,7 +511,6 @@ The recipe: **class → schema → system prompt + JSON mode → `json.loads` �
 
 ## Sources and further reading
 
-- [His code for day 4](https://github.com/perryvegehan/padho_with_pratyush_Ai_Enginner/tree/main/week1/day4)
 - [Groq: Structured Outputs and JSON Object Mode](https://console.groq.com/docs/structured-outputs)
 - [Pydantic: Models](https://pydantic.dev/docs/validation/latest/concepts/models/)
 - [Python `json` module](https://docs.python.org/3/library/json.html)

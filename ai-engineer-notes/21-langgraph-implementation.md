@@ -1,7 +1,5 @@
 # Lesson 21: LangGraph implementation (your first graph in code)
 
-> **Video:** [LangGraph Implementation | AI Engineer Course](https://www.youtube.com/watch?v=ZvYU7OlLAAE) · 41:23 · his notebook for this lesson is not in the course repo
-
 ## In one minute
 
 This is the "Hello World" of LangGraph. There is no LLM and no AI in it. You take a number, keep doubling it while it is below 100, then print it and stop.
@@ -17,11 +15,11 @@ A `while` loop could do this in three lines. The small problem is chosen so that
 - Entry point, `END`, `compile()` and `invoke()`
 - How to avoid loops that never end
 
-## First, what a framework is for [[0:00]](https://www.youtube.com/watch?v=ZvYU7OlLAAE&t=0s)
+## First, what a framework is for
 
 A framework makes a long, messy job shorter. That is all LangGraph is. Nothing in AI engineering is *impossible* without it. If you are writing many `if-else` statements to control a flow, LangGraph makes that simpler.
 
-## The problem [[1:00]](https://www.youtube.com/watch?v=ZvYU7OlLAAE&t=60s)
+## The problem
 
 > You get a number. While it is less than 100, double it. When it is 100 or more, stop and print it.
 
@@ -40,7 +38,7 @@ while n < 100:
 print(n)      # 160
 ```
 
-## Think of a flowchart [[3:01]](https://www.youtube.com/watch?v=ZvYU7OlLAAE&t=181s)
+## Think of a flowchart
 
 You may remember flowcharts from school: a circle for start, a box for a process, a diamond for a condition with "yes" and "no" arrows. LangGraph turns that kind of drawing into code.
 
@@ -62,13 +60,13 @@ flowchart TD
 
 ## The three parts, in more detail
 
-### State: the whiteboard [[4:02]](https://www.youtube.com/watch?v=ZvYU7OlLAAE&t=242s)
+### State: the whiteboard
 
 Five engineers build a website. Every morning at 10 the manager asks for an update, so they keep a whiteboard. One writes "database ready". Another writes "Paytm is integrated, PhonePe is not". The front-end developer writes "three pages done, two left". Everyone can read all of it.
 
 What belongs on the board? **Whatever changes while the program runs.** In our problem only one thing changes: the number.
 
-You cannot write "whiteboard" in Python, so the state is a dictionary with fixed keys: [[11:06]](https://www.youtube.com/watch?v=ZvYU7OlLAAE&t=666s)
+You cannot write "whiteboard" in Python, so the state is a dictionary with fixed keys:
 
 ```python
 from typing import TypedDict
@@ -89,17 +87,17 @@ class Person(TypedDict):
     phone_number: str
 ```
 
-He uses `int` for the phone number. A string is safer, because an `int` loses a leading zero and cannot hold `+91`.
+The phone number is a string on purpose. An `int` would be a bad choice, because an `int` loses a leading zero and cannot hold `+91`.
 
-> **Extra (not in the video):** `TypedDict` does **not** check the values while the program runs. I passed the text `"5"` instead of the number 5. `"5" * 2` in Python is `"55"`, and the program crashed only later with `TypeError: '<' not supported between instances of 'str' and 'int'`. If you need checking, LangGraph also accepts a Pydantic model as the state ([Lesson 05](05-json-and-pydantic.md)).
+> **Going deeper:** `TypedDict` does **not** check the values while the program runs. Suppose you pass the text `"5"` instead of the number 5. In Python `"5" * 2` is `"55"`, and the program crashes only later with `TypeError: '<' not supported between instances of 'str' and 'int'`. If you need checking, LangGraph also accepts a Pydantic model as the state ([Lesson 05](05-json-and-pydantic.md)).
 
-### Nodes: the engineers [[7:04]](https://www.youtube.com/watch?v=ZvYU7OlLAAE&t=424s)
+### Nodes: the engineers
 
 A node is a Python function that works on the data in the state.
 
 Not every function is a node. In the same office, one person serves tea. That is real work, but they never write on the whiteboard. They are not a node, just a helper. In your program too, some functions are only helpers.
 
-A node follows two rules: [[13:07]](https://www.youtube.com/watch?v=ZvYU7OlLAAE&t=787s)
+A node follows two rules:
 
 1. It **receives the whole state**.
 2. It **returns a dictionary** with the keys it wants to change.
@@ -111,7 +109,7 @@ def double(state: dict) -> dict:
     return {"number": new_number}      # say what should change
 ```
 
-The node does not edit the board itself. It hands back `{"number": 10}`, and **LangGraph** writes it on the board. [[15:08]](https://www.youtube.com/watch?v=ZvYU7OlLAAE&t=908s)
+The node does not edit the board itself. It hands back `{"number": 10}`, and **LangGraph** writes it on the board.
 
 ```
  state {"number": 5}
@@ -124,9 +122,9 @@ The node does not edit the board itself. It hands back `{"number": 10}`, and **L
                               state {"number": 10}
 ```
 
-You return only what changed. If the state has name, age, address and phone number, and your node changes two of them, return those two. The others stay as they are. Do not return a key that is not in the state. His example: if the state has no "wife's name", a node cannot return one. Add it to the state first. [[24:13]](https://www.youtube.com/watch?v=ZvYU7OlLAAE&t=1453s)
+You return only what changed. If the state has name, age, address and phone number, and your node changes two of them, return those two. The others stay as they are. Do not return a key that is not in the state. For example, if the state has no `spouse_name`, a node should not return one. Add it to the state first.
 
-> **Extra (not in the video):** I tested what LangGraph 1.3.6 does when a node breaks these rules:
+> **Going deeper:** this is what LangGraph 1.3.6 does with different return values:
 >
 > | The node returns | Result |
 > |---|---|
@@ -135,11 +133,11 @@ You return only what changed. If the state has name, age, address and phone numb
 > | a key that is not in the state | **no error, silently ignored** |
 > | a string or a number | `InvalidUpdateError: Expected dict, got ...` |
 >
-> The third row is a nasty one. A typo such as `{"nubmer": 10}` gives no message; the value simply never changes. If your graph loops forever, check the key names first. The documentation still tells you to return a dict with keys from your state, so follow his rule.
+> The third row is a nasty one. A typo such as `{"nubmer": 10}` gives no message; the value simply never changes. If your graph loops forever, check the key names first. The documentation still tells you to return a dict with keys from your state, so follow that rule.
 
-**The second node, `finish`** [[16:08]](https://www.youtube.com/watch?v=ZvYU7OlLAAE&t=968s), prints the number. It changes nothing, so he returns the same number again.
+**The second node, `finish`**, prints the number. It changes nothing, so it returns the same number again.
 
-### The decision function: a helper, not a node [[19:08]](https://www.youtube.com/watch?v=ZvYU7OlLAAE&t=1148s)
+### The decision function: a helper, not a node
 
 Someone must check whether the number is below 100. That is a small function that returns a **string**:
 
@@ -152,18 +150,18 @@ def decision(state: dict) -> str:
 
 It reads the board and never changes it, like the person serving tea.
 
-> **Extra (not in the video):** He says it is not a node because it returns no dictionary and does not change the board. That works as a rule of thumb, but notice that `finish` changes nothing either, and it *is* a node. The precise difference is how you register the function. You pass nodes to `add_node`, and a decision function to `add_conditional_edges`. The usual name for it is a **routing function**, or router. His later point is also right: it may return other values, such as yes/no or a number, as long as you map each value to a node. [[34:18]](https://www.youtube.com/watch?v=ZvYU7OlLAAE&t=2058s)
+> **Going deeper:** As a rule of thumb, it is not a node because it returns no dictionary and does not change the board. But notice that `finish` changes nothing either, and it *is* a node. The precise difference is how you register the function. You pass nodes to `add_node`, and a decision function to `add_conditional_edges`. The usual name for it is a **routing function**, or router. It may also return other values, such as yes/no or a number, as long as you map each value to a node.
 
-### Edges: the connections [[9:05]](https://www.youtube.com/watch?v=ZvYU7OlLAAE&t=545s)
+### Edges: the connections
 
-| Type | Meaning | His office example |
+| Type | Meaning | Office example |
 |---|---|---|
 | Direct edge | After A, always B | When the back end is done, the front end starts |
 | Conditional edge | After A, ask a function, then B or C | If the back end is built, go to the front end. If it failed, call an expert, or Claude |
 
 Our graph has one conditional edge (from `double`) and one direct edge (from `finish` to the end).
 
-## Building the graph, line by line [[27:15]](https://www.youtube.com/watch?v=ZvYU7OlLAAE&t=1635s)
+## Building the graph, line by line
 
 **Create the builder.** Tell it what the state looks like. Note the capital G in `StateGraph`.
 
@@ -184,7 +182,7 @@ builder.add_node("double", double)
 builder.add_node("finish", finish)
 ```
 
-The name can be anything, but keep it the same as the function's name. A node called "triple" that runs `double` would confuse everyone. Everywhere else, LangGraph knows the node by its **node name**, not by its function name. [[28:15]](https://www.youtube.com/watch?v=ZvYU7OlLAAE&t=1695s)
+The name can be anything, but keep it the same as the function's name. A node called "triple" that runs `double` would confuse everyone. Everywhere else, LangGraph knows the node by its **node name**, not by its function name.
 
 **Choose where to start.**
 
@@ -192,9 +190,9 @@ The name can be anything, but keep it the same as the function's name. A node ca
 builder.set_entry_point("double")
 ```
 
-> **Extra (not in the video):** `builder.add_edge(START, "double")` does the same thing, with `START` imported from `langgraph.graph`. LangGraph's own code describes the two as equivalent, and the current documentation uses `START`, so you will see that form more often.
+> **Going deeper:** `builder.add_edge(START, "double")` does the same thing, with `START` imported from `langgraph.graph`. LangGraph's own code describes the two as equivalent, and the current documentation uses `START`, so you will see that form more often.
 
-**Add the conditional edge.** [[29:16]](https://www.youtube.com/watch?v=ZvYU7OlLAAE&t=1756s)
+**Add the conditional edge.**
 
 ```
 builder.add_conditional_edges(
@@ -206,9 +204,9 @@ builder.add_conditional_edges(
 
 Read the dictionary as: "if `decision` answers `"double"`, go to the node `double`. If it answers `"finish"`, go to the node `finish`." The left side is the function's answer and the right side is the node name. They look the same here only because the names match. With yes/no answers it would be `{"yes": "double", "no": "finish"}`.
 
-The method is `add_conditional_edges`, plural. He first types `add_conditional_edge` and gets stuck on it. [[36:18]](https://www.youtube.com/watch?v=ZvYU7OlLAAE&t=2178s)
+The method is `add_conditional_edges`, plural. Typing `add_conditional_edge` is an easy mistake to make.
 
-**Add the last edge, compile and run.** [[31:17]](https://www.youtube.com/watch?v=ZvYU7OlLAAE&t=1877s)
+**Add the last edge, compile and run.**
 
 ```
 builder.add_edge("finish", END)
@@ -218,7 +216,7 @@ result = graph.invoke({"number": 5})
 
 - `END` marks the end of the flowchart.
 - `compile()` turns the plan into something you can run.
-- `invoke()` runs it. You give it the starting values, because the whiteboard cannot be empty at the beginning. [[36:18]](https://www.youtube.com/watch?v=ZvYU7OlLAAE&t=2178s)
+- `invoke()` runs it. You give it the starting values, because the whiteboard cannot be empty at the beginning.
 
 ## Full example
 
@@ -226,18 +224,16 @@ result = graph.invoke({"number": 5})
 uv add langgraph
 ```
 
-He says to install LangChain for this. You only need `langgraph`. In a notebook, use `!pip install langgraph`.
+You only need `langgraph`, not LangChain. In a notebook, use `!pip install langgraph`.
 
 ```python
 from typing import TypedDict
 
 from langgraph.graph import END, StateGraph
 
-
 # 1. STATE: what is written on the whiteboard
 class State(TypedDict):
     number: int
-
 
 # 2. NODES: read the board, do work, return what should change
 def double(state: State) -> dict:
@@ -245,18 +241,15 @@ def double(state: State) -> dict:
     print("double:", new_number)
     return {"number": new_number}
 
-
 def finish(state: State) -> dict:
     print("finish:", state["number"])
     return {"number": state["number"]}      # same value, so nothing changes
-
 
 # 3. ROUTER: a helper, not a node. It only picks the next step.
 def decision(state: State) -> str:
     if state["number"] < 100:
         return "double"
     return "finish"
-
 
 # 4. BUILD THE GRAPH
 builder = StateGraph(State)
@@ -302,11 +295,9 @@ final state: {'number': 160}
 | 5 | double | 80 | 160 | finish |
 | 6 | finish | 160 | 160 | (goes to END) |
 
-In the video his first successful run starts from 3, so the first printed number is 6. He then changes it to 5. [[39:32]](https://www.youtube.com/watch?v=ZvYU7OlLAAE&t=2372s)
-
 ## Two bugs hiding in this small graph
 
-> **Extra (not in the video):** Both are worth trying yourself.
+Both are worth trying yourself.
 
 ### 1. Starting at 100 or more
 
@@ -317,7 +308,7 @@ double: 300
 finish: 300
 ```
 
-The correct answer is 150. His graph behaves like a `do-while` loop: act first, check later. To check first, make the **start** conditional as well. Replace the `set_entry_point` line with this:
+The correct answer is 150. The graph behaves like a `do-while` loop: act first, check later. To check first, make the **start** conditional as well. Replace the `set_entry_point` line with this:
 
 ```
 from langgraph.graph import START
@@ -349,28 +340,26 @@ This is the same idea as `max_iterations` in Lesson 18. A better fix is to handl
 
 ## Two helpers for debugging
 
-> **Extra (not in the video):**
->
-> **See each step.** Use `stream` instead of `invoke`:
->
-> ```
-> for step in graph.stream({"number": 30}, stream_mode="updates"):
->     print(step)
-> ```
->
-> It prints what each node wrote on the board. Starting from 30, leaving out the nodes' own `print` lines:
->
-> ```
-> {'double': {'number': 60}}
-> {'double': {'number': 120}}
-> {'finish': {'number': 120}}
-> ```
->
-> **See the drawing.** `print(graph.get_graph().draw_mermaid())` prints your graph as Mermaid text. Paste it into [mermaid.live](https://mermaid.live) and compare it with the flowchart you had in mind.
+**See each step.** Use `stream` instead of `invoke`:
+
+```
+for step in graph.stream({"number": 30}, stream_mode="updates"):
+    print(step)
+```
+
+It prints what each node wrote on the board. Starting from 30, leaving out the nodes' own `print` lines:
+
+```
+{'double': {'number': 60}}
+{'double': {'number': 120}}
+{'finish': {'number': 120}}
+```
+
+**See the drawing.** `print(graph.get_graph().draw_mermaid())` prints your graph as Mermaid text. Paste it into [mermaid.live](https://mermaid.live) and compare it with the flowchart you had in mind.
 
 ## From numbers to an agent
 
-> **Extra (not in the video):** Here is the calculator agent from Lesson 18 in the same shape. A stand-in function plays the LLM, so it runs without an API key.
+Here is the calculator agent from Lesson 18 in the same shape. A stand-in function plays the LLM, so it runs without an API key.
 
 ```python
 import operator
@@ -378,13 +367,11 @@ from typing import Annotated, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
-
 class State(TypedDict):
     question: str
     tool_request: str                        # "" means: no tool needed
     notes: Annotated[list[str], operator.add]  # new notes are ADDED to the list
     answer: str
-
 
 def llm(state: State) -> dict:
     """Stand-in for a real LLM call, so this runs without an API key."""
@@ -392,15 +379,12 @@ def llm(state: State) -> dict:
         return {"tool_request": "10*21"}
     return {"tool_request": "", "answer": f"The answer is {state['notes'][-1]}."}
 
-
 def calculator(state: State) -> dict:
     left, right = state["tool_request"].split("*")
     return {"notes": [str(int(left) * int(right))]}
 
-
 def next_step(state: State) -> str:
     return "calculator" if state["tool_request"] else END
-
 
 builder = StateGraph(State)
 builder.add_node("llm", llm)
@@ -432,7 +416,7 @@ It is the same pattern as the doubling graph: a node, a router and a loop.
 
 One line is new: `Annotated[list[str], operator.add]`. Normally a returned value **replaces** the old one. That is right for a number, but wrong for a history. This extra part, called a **reducer**, tells LangGraph to **add** the new items to the list. Because of that, a node that changes nothing should return `{}` here. Returning the old list, as `finish` does with its number, would add every item a second time.
 
-To make it a real agent, replace the body of `llm` with a Groq call. His repo has a larger LangGraph project, a restaurant order agent, in [week4/restproject](https://github.com/perryvegehan/padho_with_pratyush_Ai_Enginner/tree/main/week4/restproject).
+To make it a real agent, replace the body of `llm` with a Groq call.
 
 ## Common mistakes
 
@@ -440,7 +424,7 @@ To make it a real agent, replace the body of `llm` with a Groq call. His repo ha
 |---|---|---|
 | `add_conditional_edge` | `AttributeError: 'StateGraph' object has no attribute 'add_conditional_edge'` | `add_conditional_edges` |
 | `Stategraph` or `stateGraph` | `ImportError` | `StateGraph` |
-| Typo in `TypedDict` | `ImportError` (this happens in the video) | `from typing import TypedDict` |
+| Typo in `TypedDict` | `ImportError` | `from typing import TypedDict` |
 | Node returns a plain value | `InvalidUpdateError: Expected dict, got 5` | Return `{"number": 5}` |
 | Typo in a returned key | No error, the value never changes | Check the keys against `State` |
 | No entry point | `ValueError: Graph must have an entrypoint...` | `set_entry_point` or an edge from `START` |
@@ -448,11 +432,7 @@ To make it a real agent, replace the body of `llm` with a Groq call. His repo ha
 | Calling `builder.invoke` | `AttributeError` | Compile first, then `graph.invoke` |
 | Starting without a needed value | `KeyError: 'number'` | Pass it in `invoke({...})` |
 
-He also fights with Google Colab for a good part of the video: shortcuts and autocomplete do not respond, and a cell hangs. He keeps this in because it happens to everyone, and recommends running the code on your own laptop. [[40:33]](https://www.youtube.com/watch?v=ZvYU7OlLAAE&t=2433s) None of it is a LangGraph problem.
-
 ## Interview questions
-
-The video has no interview section. These cover what it teaches.
 
 **1. What does a LangGraph node receive and return?**
 It receives the current state and returns a dictionary with only the keys it wants to change. LangGraph applies the update. The node does not need to return the full state.
@@ -492,7 +472,7 @@ Order to write it in: **state → nodes → router → builder → add nodes →
 
 ## Practice
 
-His advice is to try small programs with no AI: different nodes, different updates, direct and conditional edges, and to watch what changes on the board. [[40:33]](https://www.youtube.com/watch?v=ZvYU7OlLAAE&t=2433s) Some ideas:
+Try small programs with no AI: different nodes, different updates, direct and conditional edges. Watch what changes on the board. Some ideas:
 
 1. Add `steps: int` to the state and make `double` count how many times it ran. For a start of 5 the answer should be 5.
 2. Fix the "starting with 150" bug, then test with 5, 100 and 150.
@@ -504,6 +484,5 @@ His advice is to try small programs with no AI: different nodes, different updat
 - [LangGraph: Graph API](https://docs.langchain.com/oss/python/langgraph/graph-api) (state, reducers, nodes, edges, recursion limit)
 - [LangGraph error: invalid node return value](https://docs.langchain.com/oss/python/langgraph/errors/INVALID_GRAPH_NODE_RETURN_VALUE)
 - [LangGraph overview](https://docs.langchain.com/oss/python/langgraph/overview)
-- [His LangGraph project: week4/restproject](https://github.com/perryvegehan/padho_with_pratyush_Ai_Enginner/tree/main/week4/restproject)
 
 ← Previous: [Lesson 20: LangGraph basics](20-langgraph-basics.md) | Next: [Lesson 22: Multi-agent systems](22-multi-agent-systems.md) →

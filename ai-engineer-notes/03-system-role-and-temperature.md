@@ -1,7 +1,5 @@
 # Lesson 3: System role and temperature
 
-> **Video:** [Ep 03: I Love You! System Role + Temperature](https://www.youtube.com/watch?v=aF0IK2sIQyY) · 27:21 · **Code:** [week1/day2](https://github.com/perryvegehan/padho_with_pratyush_Ai_Enginner/tree/main/week1/day2)
-
 ## In one minute
 
 Two settings change how an LLM answers the same question. The **system role** tells the model *who it is* in this conversation: a strict manager, a senior architect, a doctor's assistant. **Temperature** controls *how much randomness* goes into choosing words: low means the safest, most likely words, high means more surprising ones. You set the system role with an extra message at the start of the list, and temperature with one number from 0 to 2. Interviewers often ask about both, because many people pass these values without understanding them.
@@ -13,11 +11,9 @@ Two settings change how an LLM answers the same question. The **system role** te
 - How companies use it to give each AI worker a job
 - Why an LLM is a *prediction machine*, and how temperature changes its predictions
 - Which temperature to choose for which task
-- The real default temperature, which is not what the video says
+- The real default temperature, which many people get wrong
 
 ## The two ideas, in two small stories
-
-*[0:01](https://www.youtube.com/watch?v=aF0IK2sIQyY&t=1s)*
 
 **Story 1: "I love you."** Say it to your girlfriend and you hear "I love you too". Say exactly the same words to your office manager and you may face an HR complaint. The words did not change. The **relationship** did. That is the **system role**.
 
@@ -27,12 +23,10 @@ Two settings change how an LLM answers the same question. The **system role** te
 |---|---|---|
 | Question it answers | *Who are you, and what is your job?* | *How adventurous are your word choices?* |
 | You give it as | A message in words | A number |
-| His comparison | Relationship or position | Personality |
+| Comparison | Relationship or position | Personality |
 | Example | "You are a strict office manager" | `temperature=0.2` |
 
 ## The system role
-
-*[3:03](https://www.youtube.com/watch?v=aF0IK2sIQyY&t=183s)*
 
 A short recap from [lesson 2](02-first-llm-call.md). Each message has a role:
 
@@ -41,8 +35,6 @@ A short recap from [lesson 2](02-first-llm-call.md). Each message has a role:
 - `system`: instructions on how the model must behave
 
 ### How it works
-
-*[4:03](https://www.youtube.com/watch?v=aF0IK2sIQyY&t=243s)*
 
 If you send only "I love you" as `user`, no relationship has been set. The model picks a general reply, and you cannot control which kind. To control it, put a system message **before** the user message:
 
@@ -53,15 +45,15 @@ messages = [
 ]
 ```
 
-The model reads the list from top to bottom. First it learns who it is, then it reads the question and answers as that character. He describes the system message as staying in force for the following messages until a new instruction changes it.
+The model reads the list from top to bottom. First it learns who it is, then it reads the question and answers as that character. The system message stays in force for the following messages until a new instruction changes it.
 
-**Order matters** ([23:09](https://www.youtube.com/watch?v=aF0IK2sIQyY&t=1389s)). The system message goes first. In his words, you should not say "I love you" first and only afterwards explain who the other person is.
+**Order matters.** The system message goes first. You should not say "I love you" first and only afterwards explain who the other person is.
 
-**Extra (not in the video):** since the API is stateless (lesson 2), "stays in force" means that *your code* sends the system message again in every call. If you drop it from the list, its effect is gone.
+Since the API is stateless (lesson 2), "stays in force" means that *your code* sends the system message again in every call. If you drop it from the list, its effect is gone.
 
-### What happened in his demo
+### The same message with two system prompts
 
-*[22:08](https://www.youtube.com/watch?v=aF0IK2sIQyY&t=1328s) to [24:09](https://www.youtube.com/watch?v=aF0IK2sIQyY&t=1449s)*
+Typical replies:
 
 | System message | Reply to "I love you baby" |
 |---|---|
@@ -72,9 +64,7 @@ One line changed, and the behaviour changed completely.
 
 ### Why companies need it
 
-*[7:03](https://www.youtube.com/watch?v=aF0IK2sIQyY&t=423s)*
-
-An interviewer's next question is: "Fine, but where is this used?" His answer uses a company's team:
+An interviewer's next question is often: "Fine, but where is this used?" Think of a team in a company:
 
 | Role | Their job | Not their job |
 |---|---|---|
@@ -92,7 +82,7 @@ Suppose the company buys access to one LLM. Without a system role, everybody get
 
 Ask all three about the same problem. The "architect" warns about a security hole or a crash under heavy load. The "junior developer" says the array index is off by one. Later, in multi-agent systems ([lesson 22](22-multi-agent-systems.md)), this idea becomes very important.
 
-**Extra (not in the video): a role alone is a weak system prompt.** "You are a support agent" leaves a lot open. A useful one also gives the task, the limits and the format:
+**Going deeper: a role alone is a weak system prompt.** "You are a support agent" leaves a lot open. A useful one also gives the task, the limits and the format:
 
 ```text
 You are a support agent for an online phone shop.
@@ -113,28 +103,24 @@ Two warnings:
 
 ### First: an LLM is a prediction machine
 
-*[11:05](https://www.youtube.com/watch?v=aF0IK2sIQyY&t=665s)*
-
 To understand temperature you need to know what the model does inside. It does not look up a stored answer. It **predicts** what text should come next.
 
-**His example.** A two-year-old has memorised "Sunday, Monday, Tuesday, ..." without knowing what the words mean. You say "Sunday, Monday..." and she says "Tuesday!" It looks like understanding, but she is completing a pattern. If you say "January, February...", she might answer "Friday", because the only list she knows is the days of the week.
+**Example.** A two-year-old girl has memorised "Sunday, Monday, Tuesday, ..." without knowing what the words mean. You say "Sunday, Monday..." and she says "Tuesday!" It looks like understanding, but she is completing a pattern. If you say "January, February...", she might answer "Friday", because the only list she knows is the days of the week.
 
 An LLM does this on a huge scale. It predicts one token (a small piece of text), adds it, predicts the next one, and so on. That is also why it can be confidently wrong: a likely-sounding sentence is not always a true one.
 
-He contrasts this with Google search, which he calls a truth-telling machine. Take that only as a rough contrast. A search engine finds pages that *already exist*, while an LLM *writes new text*. Pages on the internet can be wrong too.
+Compare this with Google search. A search engine finds pages that *already exist*, while an LLM *writes new text*. Neither is a truth machine: pages on the internet can be wrong too.
 
 ### What temperature changes
-
-*[13:06](https://www.youtube.com/watch?v=aF0IK2sIQyY&t=786s)*
 
 For every next token, the model has many candidates, each with a probability. Temperature decides how strongly it prefers the top one.
 
 - **Temperature 0:** always take the safest choice. "Sunday, Monday" → "Tuesday".
-- **Higher:** less obvious choices get a real chance. In his story the girl stops giving the expected answer and says "anda" (egg), because in Hindi it rhymes with "Sunday" and "Monday".
+- **Higher:** less obvious choices get a real chance. In the story, the girl stops giving the expected answer and says "anda" (egg), because in Hindi it rhymes with "Sunday" and "Monday".
 
-> **One refinement:** he says that at high temperature the model *avoids* the obvious answer. More exactly, it becomes *less strongly tied* to it. The most likely word stays the most likely; the other words just get a bigger share. The table below shows this.
+> **Common misconception:** at high temperature the model *avoids* the obvious answer. In fact it only becomes *less strongly tied* to it. The most likely word stays the most likely; the other words just get a bigger share. The table below shows this.
 
-**Extra (not in the video): see it with numbers.** Suppose the model is naming a food app, and it gives three candidates the raw scores 3, 2 and 1. This small program turns scores into probabilities at different temperatures. It needs no API key.
+**See it with numbers.** Suppose the model is naming a food app, and it gives three candidates the raw scores 3, 2 and 1. This small program turns scores into probabilities at different temperatures. It needs no API key.
 
 ```python
 import math
@@ -161,9 +147,7 @@ At 0.2 the top word wins almost every time. At 2 it wins only about half the tim
 
 (You cannot divide by 0, so at temperature 0 systems simply take the top choice.)
 
-### His food app example
-
-*[14:06](https://www.youtube.com/watch?v=aF0IK2sIQyY&t=846s)*
+### Example: naming a food app
 
 Ask for a name for a food delivery app:
 
@@ -173,40 +157,36 @@ Ask for a name for a food delivery app:
 | 1 | "Zomato" | A small jump: tomato with a Z |
 | 2 | "Swiggy" | No clear link to food, but it sounds good |
 
-These are his illustrations of the idea, not real model outputs.
+These are illustrations of the idea, not real model outputs.
 
-He first calls temperature "creativity", then says **randomness** is the better word ([16:07](https://www.youtube.com/watch?v=aF0IK2sIQyY&t=967s)). He is right, and it is a good thing to say in an interview. Temperature does not make the model cleverer. It makes its choices less predictable, which sometimes looks creative and sometimes is nonsense.
+People often call temperature "creativity", but **randomness** is the better word, and it is a good thing to say in an interview. Temperature does not make the model cleverer. It makes its choices less predictable, which sometimes looks creative and sometimes is nonsense.
 
-### What happened in his demo
+### Example: naming a company at different temperatures
 
-*[24:09](https://www.youtube.com/watch?v=aF0IK2sIQyY&t=1449s) to [26:11](https://www.youtube.com/watch?v=aF0IK2sIQyY&t=1571s)*
-
-The spellings come from auto-captions, so treat them as approximate.
+Here are names from one test run, for two different questions:
 
 | Setting | Food company | Clothing company |
 |---|---|---|
 | No temperature passed | "Savor" (an English word meaning *to enjoy the taste*) | |
-| 0 | | "Vestra" (he links it to *vastra*, Hindi for clothing) |
+| 0 | | "Vestra" (close to *vastra*, Hindi for clothing) |
 | 1 | "Tastio" | |
 | 2 | A fancier variant of "Tastio" | "Vesto" |
 | 3 | **Error**: Groq rejects it | |
 
-At first the model gave a long list of names, so he added "suggest only one name" to the system message. That is a nice reminder that the two settings work together: words control *what* you get, temperature controls *how varied* it is.
+Without further instructions, the model tends to give a long list of names. Adding "suggest only one name" to the system message fixes that. The two settings work together: words control *what* you get, temperature controls *how varied* it is.
 
-> **Correction: the default temperature is 1, not 0.** He says several times, and writes in a code comment, that temperature is 0 if you do not pass it. Groq's documentation says: optional, **defaults to 1**, range 0 to 2 ([API reference](https://console.groq.com/docs/api-reference)).
+> **Common misconception:** temperature is 0 if you do not pass it. In fact the default is 1. Groq's documentation says: optional, **defaults to 1**, range 0 to 2 ([API reference](https://console.groq.com/docs/api-reference)).
 >
-> This changes how to read his demo. "Savor" (nothing passed) and "Tastio" (`temperature=1`) came from the *same* temperature. The difference came from ordinary randomness, and from the changed prompt, not from raising the temperature. If you want temperature 0, you must write `temperature=0`.
+> This changes how to read the table. "Savor" (nothing passed) and "Tastio" (`temperature=1`) came from the *same* temperature. The difference came from ordinary randomness, not from raising the temperature. If you want temperature 0, you must write `temperature=0`.
 
 ### Which value should you use?
 
-*[16:07](https://www.youtube.com/watch?v=aF0IK2sIQyY&t=967s)*
-
-His two examples:
+Two examples:
 
 - **An AI for a doctor:** low. A patient with stomach pain needs the answer closest to known medicine. Creativity is dangerous here.
 - **An AI storyteller for a media company:** high. A horror story should be unusual. Repeating a textbook is a failure.
 
-**Extra (not in the video):** a starting guide. The ranges are a rule of thumb, close to Groq's own advice of 0 to 0.3 for facts and 0.7 to 0.9 for creative work ([prompting guide](https://console.groq.com/docs/prompting)).
+Here is a starting guide. The ranges are a rule of thumb, close to Groq's own advice of 0 to 0.3 for facts and 0.7 to 0.9 for creative work ([prompting guide](https://console.groq.com/docs/prompting)).
 
 | Task | Start with |
 |---|---|
@@ -224,24 +204,22 @@ Three more things to know:
 
 ## Setup for this lesson
 
-*[18:08](https://www.youtube.com/watch?v=aF0IK2sIQyY&t=1088s)*
-
 ```bash
-# from inside week1
-uv init day2
-cd day2
+# from inside the ai-engineering folder
+uv init lesson03
+cd lesson03
 uv venv --python 3.11
 # activate it: .\.venv\Scripts\Activate.ps1 on Windows, source .venv/bin/activate on Mac/Linux
 uv add groq python-dotenv
 ```
 
-He copies `.env` into `day2`. As [lesson 2](02-first-llm-call.md) explains, this is not necessary if `.env` is in a parent folder.
+You do not need to copy `.env` into `lesson03`. As [lesson 2](02-first-llm-call.md) explains, a `.env` in a parent folder is found automatically.
 
-Each day's folder has its **own** environment, so packages must be added again each time. He shows this by accident: `No module named 'groq'` appears because his `uv add` line was typed wrongly ([20:08](https://www.youtube.com/watch?v=aF0IK2sIQyY&t=1208s)). His advice: be patient, read the error, then read your own command. Most of the time it is a typing mistake.
+Each lesson's folder has its **own** environment, so packages must be added again each time. If you see `No module named 'groq'`, the `uv add` line was missed or typed wrongly. Be patient, read the error, then read your own command. Most of the time it is a typing mistake.
 
 ## Full example
 
-Based on his `sys_temp.py`, with both ideas in one file.
+This program, `sys_temp.py`, shows both ideas in one file.
 
 ```python
 import os
@@ -255,8 +233,7 @@ if not my_api_key:
     raise ValueError("GROQ_API_KEY not found. Check your .env file.")
 
 client = Groq(api_key=my_api_key)
-MODEL = "openai/gpt-oss-120b"  # the video uses llama-3.3-70b-versatile (retired)
-
+MODEL = "openai/gpt-oss-120b"
 
 def ask(system_text, user_text, temperature):
     """Send one system message and one user message, return the answer text."""
@@ -270,7 +247,6 @@ def ask(system_text, user_text, temperature):
         temperature=temperature,
     )
     return response.choices[0].message.content
-
 
 # Part 1: same question, different system role
 question = "Our website is slow. What should we do?"
@@ -301,7 +277,7 @@ temperature 1 -> ['Vestra', 'Threadora', 'Velara']
 temperature 2 -> ['Loomique', 'Zyvarn', 'Wovana']
 ```
 
-The inner loop is my addition. One answer per temperature proves little. Ask several times, and look at how much the answers *vary*.
+The inner loop is there because one answer per temperature proves little. Ask several times, and look at how much the answers *vary*.
 
 ## Common mistakes
 
@@ -317,19 +293,19 @@ The inner loop is my addition. One answer per temperature proves little. Ask sev
 
 ## Interview questions
 
-**1. What is the system role?** *(from the video)*
+**1. What is the system role?**
 It is a message that tells the model how to behave in the conversation: its role, rules and format. It comes before the user's message. The same question gets a very different answer when the system message changes.
 
-**2. What is its real-world use?** *(from the video)*
+**2. What is its real-world use?**
 One model can do several jobs in a company. With different system prompts it can act as an architect, a developer or a tester, and each gives answers from that point of view. It also keeps the developer's rules separate from the user's input.
 
-**3. What is temperature?** *(from the video)*
+**3. What is temperature?**
 It controls the randomness in choosing the next token. Low values make the model pick the most likely tokens, so answers are steady. High values give less likely tokens a bigger chance, so answers vary more.
 
-**4. Where would you use low and high temperature?** *(from the video)*
+**4. Where would you use low and high temperature?**
 Low for medical information, data extraction and code, where I want the most reliable answer. High for stories or brand names, where variety is useful. I then test a few values on real examples.
 
-**5. How would you make an LLM's answers more consistent?** *(from the video description)*
+**5. How would you make an LLM's answers more consistent?**
 Set the temperature to 0, and write a clear system prompt with a fixed format and an example. For data, use structured output with validation. I would add that even temperature 0 is not a complete guarantee, so I would still test.
 
 **6. Does temperature 0 stop hallucinations?**
@@ -354,7 +330,6 @@ No. It removes most of the randomness, but the most likely answer can still be f
 
 ## Sources and further reading
 
-- [His code for day 2](https://github.com/perryvegehan/padho_with_pratyush_Ai_Enginner/tree/main/week1/day2)
 - [Groq API reference](https://console.groq.com/docs/api-reference): default and range of `temperature`, and `seed`
 - [Groq prompting guide](https://console.groq.com/docs/prompting): roles and suggested temperatures
 - [Groq text chat guide](https://console.groq.com/docs/text-chat)

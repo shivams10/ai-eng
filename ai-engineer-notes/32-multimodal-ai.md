@@ -1,10 +1,8 @@
 # Lesson 32: Multimodal AI
 
-> **Video:** [Inside The Scenes: MultiModal AI](https://www.youtube.com/watch?v=v9HOIdSYLD0) · 24:45 · **Code:** none (this is a concept lesson)
-
 ## In one minute
 
-Until now we only sent text to the LLM. **Multimodal AI** can also take images, documents, audio and video. The LLM itself still works only with numbers, so the whole question is: how do we turn a picture, a sound or a video into numbers that keep the meaning? An image becomes pixels and goes through a **vision encoder**. A sound becomes thousands of measurements per second. A video becomes a set of images, and the model looks at only some of them because each one costs tokens.
+The earlier lessons only send text to the LLM. **Multimodal AI** can also take images, documents, audio and video. The LLM itself still works only with numbers, so the whole question is: how do we turn a picture, a sound or a video into numbers that keep the meaning? An image becomes pixels and goes through a **vision encoder**. A sound becomes thousands of measurements per second. A video becomes a set of images, and the model looks at only some of them because each one costs tokens.
 
 ## What you will learn
 
@@ -14,7 +12,7 @@ Until now we only sent text to the LLM. **Multimodal AI** can also take images, 
 - How sound becomes numbers, and why the tone of voice can get lost
 - Why video is expensive, and how frame sampling helps
 
-## What is a modality? [[0:00]](https://www.youtube.com/watch?v=v9HOIdSYLD0&t=0s)
+## What is a modality?
 
 Humans have five senses. Each one tells us something the others cannot. You see what food looks like, but you must touch it to know whether it is hot. A **modality** is one such form of information.
 
@@ -28,9 +26,9 @@ An AI with only text misses a lot in the same way. Today you can give a model:
 | Audio | A voice message | Words, and the tone of voice |
 | Video | A screen recording | Many images and sound, in order |
 
-There is no touch or smell in LLMs. He jokes that touch will come when somebody builds a robot.
+There is no touch or smell in LLMs.
 
-### The one idea behind everything [[3:03]](https://www.youtube.com/watch?v=v9HOIdSYLD0&t=183s)
+### The one idea behind everything
 
 ```mermaid
 flowchart LR
@@ -45,9 +43,9 @@ flowchart LR
     L --> O[Answer]
 ```
 
-He compares it to your brain. Light, sound and smell never enter the brain. Only electrical signals do. In the same way, only numbers enter an LLM. What changes between modalities is **how you turn them into numbers**. For text, see [Lesson 11: embeddings](11-embeddings.md).
+Compare it to your brain. Light, sound and smell never enter the brain. Only electrical signals do. In the same way, only numbers enter an LLM. What changes between modalities is **how you turn them into numbers**. For text, see [Lesson 11: embeddings](11-embeddings.md).
 
-## Images [[4:05]](https://www.youtube.com/watch?v=v9HOIdSYLD0&t=245s)
+## Images
 
 ### Pixels and RGB
 
@@ -62,28 +60,28 @@ A computer cuts an image into a grid of tiny squares. Each square is a **pixel**
 
 Every colour on the screen is a mix of these three.
 
-How many numbers is one image? For 224 × 224 pixels [[7:07]](https://www.youtube.com/watch?v=v9HOIdSYLD0&t=427s):
+How many numbers is one image? For 224 × 224 pixels:
 
 ```text
 224 x 224     = 50,176 pixels
 50,176 x 3    = 150,528 numbers
 ```
 
-> **Correction:** He calls 224 × 224 a "standard image". It is a common **input size for vision models**, not the size of normal photos. A Full HD picture is 1920 × 1080, which is 6,220,800 numbers. Large pictures are made smaller or cut into tiles before the model reads them.
+> **Watch out:** 224 × 224 is a common **input size for vision models**, not the size of normal photos. A Full HD picture is 1920 × 1080, which is 6,220,800 numbers. Large pictures are made smaller or cut into tiles before the model reads them.
 
-### The vision encoder [[8:09]](https://www.youtube.com/watch?v=v9HOIdSYLD0&t=489s)
+### The vision encoder
 
 150,528 numbers do not say "dog". A **vision encoder** is a model that has seen a huge number of images and has learned which patterns matter. It turns pixels into a form that carries meaning, and then the LLM can answer questions about the picture.
 
-He explains the training like teaching a child. Show many pictures. A right answer earns a chocolate, and a wrong answer gets a scolding.
+The training is like teaching a child. Show many pictures. A right answer earns a chocolate, and a wrong answer gets a scolding.
 
-> **Correction:** He calls this reinforcement learning and says that all machine learning works this way today. Reinforcement learning (learning from rewards) is only **one** kind. Learning from pictures with the right label is **supervised learning**. Many vision encoders, such as CLIP, learn by **matching pictures with their captions**. CLIP used 400 million image and text pairs. ([CLIP paper](https://arxiv.org/abs/2103.00020)) The idea of "guess, compare with the right answer, improve" is still a fair picture of training.
+> **Common misconception:** This is reinforcement learning, and all machine learning works this way. In fact, reinforcement learning (learning from rewards) is only **one** kind. Learning from pictures with the right label is **supervised learning**. Many vision encoders, such as CLIP, learn by **matching pictures with their captions**. CLIP used 400 million image and text pairs. ([CLIP paper](https://arxiv.org/abs/2103.00020)) The idea of "guess, compare with the right answer, improve" is still a fair picture of training.
 
-> **Correction:** He says the encoder produces **text** that describes the image, and that this text goes to the LLM. In common designs such as LLaVA, it produces **embeddings** (lists of numbers). A small connecting layer turns them into a form the LLM can read, next to your text tokens. ([LLaVA-1.5 paper](https://arxiv.org/html/2310.03744)) Why it matters: a text description loses detail, while embeddings keep much more. His own main idea, "only numbers reach the LLM", is the correct one.
+> **Common misconception:** The encoder produces **text** that describes the image, and this text goes to the LLM. In fact, in common designs such as LLaVA, it produces **embeddings** (lists of numbers). A small connecting layer turns them into a form the LLM can read, next to your text tokens. ([LLaVA-1.5 paper](https://arxiv.org/html/2310.03744)) Why it matters: a text description loses detail, while embeddings keep much more. Remember the main idea: only numbers reach the LLM.
 
 ### Try it: an image is only numbers
 
-> **Extra (not in the video):** Many vision encoders do not read single pixels. They cut the image into small squares called **patches**, for example 16 × 16 pixels, and treat each patch a little like a word. Run with `uv run --with numpy pixels.py`.
+Many vision encoders do not read single pixels. They cut the image into small squares called **patches**, for example 16 × 16 pixels, and treat each patch a little like a word. Run with `uv run --with numpy pixels.py`.
 
 ```python
 import math
@@ -112,7 +110,7 @@ patches: 196  numbers in each patch: 768
 1000x1000 image: 1296 tokens
 ```
 
-> **Extra (not in the video): what an image costs.** Each provider counts differently (checked 1 January 2027).
+> **Going deeper: what an image costs.** Each provider counts differently (checked 1 January 2027).
 >
 > | Provider | Rule | Example |
 > |---|---|---|
@@ -122,18 +120,18 @@ patches: 196  numbers in each patch: 768
 >
 > So one picture can cost as much as about 1,000 words. Make images smaller when you do not need fine detail.
 
-## Documents [[9:11]](https://www.youtube.com/watch?v=v9HOIdSYLD0&t=551s)
+## Documents
 
 There are two kinds:
 
-1. **Normal PDF or Word files.** The text is stored inside. A parser (a program that reads the file) takes it out, as in the resume project. Easy.
+1. **Normal PDF or Word files.** The text is stored inside. A parser (a program that reads the file) takes it out. Easy.
 2. **A photo or scan**, such as a page from your notebook. It looks like a document, but it is an image. There is no text inside to copy.
 
-### OCR [[10:13]](https://www.youtube.com/watch?v=v9HOIdSYLD0&t=613s)
+### OCR
 
 **OCR** (Optical Character Recognition) reads the letters in a picture and gives you text. It is an old technology and works well for plain pages.
 
-It fails when the meaning is in the **drawing**. His example is a sales chart:
+It fails when the meaning is in the **drawing**. Example: a sales chart.
 
 ```text
         40%
@@ -157,11 +155,11 @@ Is this sales? Is it a bar chart? Which number belongs to which year? The LLM ha
 | Good for | Printed pages, receipts | Charts, diagrams, photos, layout |
 | Weak at | Drawings, arrows, charts | Can misread small text or exact numbers |
 
-He says that advanced models use a **combined approach**. A page of plain text is quick, while notes with graphs take longer and can contain small mistakes.
+Advanced models use a **combined approach**. A page of plain text is quick, while notes with graphs take longer and can contain small mistakes.
 
-> **Extra (not in the video):** A practical order for your projects: first try to extract the text. If almost nothing comes out, the page is a scan, so use OCR or a vision model. For charts, use a vision model, and check important numbers yourself.
+A practical order for your projects: first try to extract the text. If almost nothing comes out, the page is a scan, so use OCR or a vision model. For charts, use a vision model, and check important numbers yourself.
 
-## Audio [[13:13]](https://www.youtube.com/watch?v=v9HOIdSYLD0&t=793s)
+## Audio
 
 ### Sound becomes numbers
 
@@ -169,19 +167,19 @@ Sound is vibration in the air. The vibration reaches your ear, and your brain ge
 
 At 16 kHz it writes **16,000 numbers per second**. One minute is 16,000 × 60 = 960,000 numbers.
 
-> **Correction:** He describes 16 kHz as the sound's **frequency**. It is the **sampling rate**: how often the microphone measures. The frequency of a sound is how fast the air vibrates, which we hear as high or low. Speech has most of its energy between about 100 and 4,000 Hz. A sampling rate of 16,000 per second can capture frequencies up to half of that, 8,000 Hz, so it is enough for speech. ([Sampling](https://en.wikipedia.org/wiki/Sampling_(signal_processing)))
+> **Common misconception:** 16 kHz is the sound's **frequency**. In fact, it is the **sampling rate**: how often the microphone measures. The frequency of a sound is how fast the air vibrates, which we hear as high or low. Speech has most of its energy between about 100 and 4,000 Hz. A sampling rate of 16,000 per second can capture frequencies up to half of that, 8,000 Hz, so it is enough for speech. ([Sampling](https://en.wikipedia.org/wiki/Sampling_(signal_processing)))
 
-### Speech to text, and the lost tone [[15:13]](https://www.youtube.com/watch?v=v9HOIdSYLD0&t=913s)
+### Speech to text, and the lost tone
 
 A speech recognition model has learned from a very large number of recordings. **Whisper** from OpenAI is a well-known free one: audio in, text out.
 
 But the words are not everything. Say "get lost, crazy" playfully to your girlfriend, or angrily to an enemy. The words are the same, and the meaning is the opposite. Whisper writes the same text for both, so the emotion is gone.
 
-### The spectrogram [[16:13]](https://www.youtube.com/watch?v=v9HOIdSYLD0&t=973s)
+### The spectrogram
 
 A **spectrogram** is a picture of sound. Time goes from left to right, and frequency goes from bottom to top. It shows where the voice went up or down. A model that reads it can notice the tone as well as the words.
 
-> **Correction:** He presents the spectrogram as a different technique from Whisper. In fact, Whisper **also** turns the sound into a spectrogram first. ([Whisper on GitHub](https://github.com/openai/whisper)) The tone gets lost at the other end, because Whisper's **output** is only text. To keep the tone, use a model that takes the audio itself and can answer questions about it. Gemini's documentation, for example, lists emotion detection and non-speech sounds such as sirens. ([Gemini audio docs](https://aistudio.google.com/docs/audio))
+> **Common misconception:** A spectrogram is a different technique from Whisper. In fact, Whisper **also** turns the sound into a spectrogram first. ([Whisper on GitHub](https://github.com/openai/whisper)) The tone gets lost at the other end, because Whisper's **output** is only text. To keep the tone, use a model that takes the audio itself and can answer questions about it. Gemini's documentation, for example, lists emotion detection and non-speech sounds such as sirens. ([Gemini audio docs](https://aistudio.google.com/docs/audio))
 
 ```text
 Route 1:  audio -> Whisper -> text -> LLM        cheap and simple, tone is lost
@@ -190,7 +188,7 @@ Route 2:  audio -> multimodal model -> answer    the tone can be used
 
 ### Try it: a tiny spectrogram
 
-> **Extra (not in the video):** This code makes one second of sound: first a low tone, then a higher one. Then it finds the loudest frequency in each tenth of a second. Run with `uv run --with numpy sound.py`.
+This code makes one second of sound: first a low tone, then a higher one. Then it finds the loudest frequency in each tenth of a second. Run with `uv run --with numpy sound.py`.
 
 ```python
 import numpy as np
@@ -226,33 +224,31 @@ numbers in 1 second: 16000
 
 The raw 16,000 numbers look like noise to us. The spectrogram shows at once that the sound went up in the middle.
 
-## Video [[17:13]](https://www.youtube.com/watch?v=v9HOIdSYLD0&t=1033s)
+## Video
 
 ### A video is a stack of images
 
 A video is many still images, called **frames**, shown quickly one after another. **FPS** means frames per second. At 30 fps you see 30 images in a second, and your brain sees movement. At 60 fps it looks smoother.
 
-### Looking at every frame is too expensive [[20:15]](https://www.youtube.com/watch?v=v9HOIdSYLD0&t=1215s)
+### Looking at every frame is too expensive
 
 ```text
 10 seconds x 30 fps = 300 images
 ```
 
-Each image goes through the vision encoder and costs tokens. But neighbouring frames are almost the same, so reading all of them is a waste.
+Each image goes through the vision encoder and costs tokens. But at 30 fps the next frame comes only 1,000 / 30 = about 33 milliseconds later. Neighbouring frames are almost the same, so reading all of them is a waste.
 
 **Frame sampling** means looking at only some frames, for example every 10th one. Then 300 images become 30. To see that a hand goes up, a few pictures are enough.
 
-> **Extra (not in the video):** He says the next frame is a millisecond later. At 30 fps it is 1,000 / 30 = about 33 milliseconds. That is still so short that little changes.
+### Putting the frames in order
 
-### Putting the frames in order [[22:16]](https://www.youtube.com/watch?v=v9HOIdSYLD0&t=1336s)
-
-Each chosen frame gives one small fact: hand down, hand in the middle, hand up. Only **together and in order** do they tell the story "the hand is going up". Connecting information over time is called **temporal** understanding. (He says "temporal learning". *Temporal* means "related to time".)
+Each chosen frame gives one small fact: hand down, hand in the middle, hand up. Only **together and in order** do they tell the story "the hand is going up". Connecting information over time is called **temporal** understanding. (*Temporal* means "related to time".)
 
 If you mixed up the order, the same frames could mean that the hand goes down.
 
 ### Try it: sample a video
 
-> **Extra (not in the video):** The code makes a 10-second test video of a white "hand" that moves up, keeps every 10th frame, and finds the hand in a few of them. Run with `uv run --with numpy --with opencv-python-headless frames.py`.
+The code makes a 10-second test video of a white "hand" that moves up, keeps every 10th frame, and finds the hand in a few of them. Run with `uv run --with numpy --with opencv-python-headless frames.py`.
 
 ```python
 import cv2                                           # pip package: opencv-python-headless
@@ -306,13 +302,13 @@ every 30 frames:  10 images x 258 tokens = 2,580 tokens
 
 The last three lines use Gemini's 258 tokens per frame. Sampling every 10th frame costs 10 times less, and the movement is still clear.
 
-> **Correction:** He says that you cannot give a one-hour video to ChatGPT or Claude, and that a three-hour film would crash. Limits depend on the product, and some models accept long videos. Gemini's documentation says that models with a 1-million-token window handle up to **1 hour** at high resolution or **3 hours** at low resolution. It reads **1 frame per second** by default. ([Gemini video docs](https://aistudio.google.com/docs/video-understanding)) The reason he gives is right: video is expensive. At about 300 tokens per second, one hour needs 3,600 × 300 = 1,080,000 tokens, about the whole window.
+> **Common misconception:** No AI model can take a one-hour video or a three-hour film. In fact, limits depend on the product, and some models accept long videos. Gemini's documentation says that models with a 1-million-token window handle up to **1 hour** at high resolution or **3 hours** at low resolution. It reads **1 frame per second** by default. ([Gemini video docs](https://aistudio.google.com/docs/video-understanding)) Long video is still expensive. At about 300 tokens per second, one hour needs 3,600 × 300 = 1,080,000 tokens, about the whole window.
 
-> **Extra (not in the video):** Sampling can miss things. At 1 frame per second, an event that lasts 0.2 seconds may fall between two frames. For fast action, such as sport, use more frames on a short clip.
+> **Going deeper:** Sampling can miss things. At 1 frame per second, an event that lasts 0.2 seconds may fall between two frames. For fast action, such as sport, use more frames on a short clip.
 
 ## Full example
 
-> **Extra (not in the video):** He promises a project for a later video. This is a small start with Groq: one function for images and one for speech. Setup: `uv add groq python-dotenv`, and `GROQ_API_KEY=...` in `.env`. Use your own two files.
+This is a small start with Groq: one function for images and one for speech. Setup: `uv add groq python-dotenv`, and `GROQ_API_KEY=...` in `.env`. Use your own two files.
 
 ```python
 """Ask about an image, or turn speech into text. Needs GROQ_API_KEY in .env"""
@@ -345,7 +341,7 @@ if __name__ == "__main__":
     print(speech_to_text("voice_note.mp3"))
 ```
 
-I had no API key here, so I checked only the code and the format of the request, not a real answer. Sample output for the chart above and a short voice note:
+Only the code and the format of the request were checked. It was not run against the live API. Sample output for the chart above and a short voice note:
 
 ```text
 2025 had the highest sales, with 40%.
@@ -370,8 +366,6 @@ What to notice:
 - **Forgetting that files can attack.** An image or PDF may contain hidden instructions. See [Lesson 31](31-ai-security-red-vs-blue.md).
 
 ## Interview questions
-
-He asks no interview questions in this video, so these are mine.
 
 **1. What is multimodal AI?**
 AI that works with more than one kind of input, such as text, images, audio and video. Each kind is turned into numbers by its own encoder, and then one model can use them together. Example: you upload a photo of a broken part and ask how to repair it.

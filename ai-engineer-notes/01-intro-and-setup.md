@@ -1,25 +1,19 @@
-# Lesson 1: What an AI engineer does, the course roadmap, and your setup
-
-> **Video:** [Episode 01: Intro + Setup](https://www.youtube.com/watch?v=ruxb9RjAv4E) · 25:14
-> **Also covered here:** the short course trailer, [I Will Make You An AI Engineer In 10 Weeks](https://www.youtube.com/watch?v=ahaLgJr3HcU) · 4:16
-> **Code:** none for this lesson. The course repo is [padho_with_pratyush_Ai_Enginner](https://github.com/perryvegehan/padho_with_pratyush_Ai_Enginner).
+# Lesson 1: What an AI engineer does, a learning roadmap, and your setup
 
 ## In one minute
 
-An AI engineer builds products with existing AI models; they do not train new models from scratch. This course teaches that job in about eight weeks, with no heavy maths, working backwards from what interviewers ask. This lesson has one practical goal: prepare your laptop. You install Python, VS Code, Git and uv, create free accounts on Groq (to call an AI model) and Qdrant (to store data for search), and save the secret keys in a file called `.env`. Nothing here is hard, but every later lesson depends on it.
+An AI engineer builds products with existing AI models; they do not train new models from scratch. The job needs no heavy maths to get started. This lesson explains the role, shows the order in which the 32 lessons build on each other, and then has one practical goal: prepare your laptop. You install Python, VS Code, Git and uv, create free accounts on Groq (to call an AI model) and Qdrant (to store data for search), and save the secret keys in a file called `.env`. Nothing here is hard, but almost every later lesson depends on it.
 
 ## What you will learn
 
 - What "AI engineer" means, and how it differs from an AI researcher
-- What the course covers, and in what order
-- Why the course uses a cloud model (Groq) and not a model on your own laptop
+- Which topics to learn, and in what order
+- Why these notes use a cloud model (Groq) and not a model on your own laptop
 - How to install and check Python, VS Code, Git and uv
 - How to create Groq and Qdrant keys and keep them safe in `.env`
-- Which details have changed since the video was recorded
+- What the free plans offer today
 
 ## What is an AI engineer?
-
-*Trailer, [1:02](https://www.youtube.com/watch?v=ahaLgJr3HcU&t=62s)*
 
 People mix up two different jobs:
 
@@ -31,54 +25,41 @@ People mix up two different jobs:
 | Needs deep maths? | Yes | Not to get started |
 | Example task | Train the next Claude model | Build a support bot that answers from company documents |
 
-His point: a company like Anthropic does not hire a fresh B.Tech graduate to design its next model. Thousands of other companies need people who can take a ready model, connect it to their data and ship a working product. That second job is the one this course prepares you for.
+A company like Anthropic does not hire a fresh B.Tech graduate to design its next model. Thousands of other companies need people who can take a ready model, connect it to their data and ship a working product. That second job is the one these notes are about.
 
-**An everyday comparison (mine):** a car maker designs engines. A taxi company does not. It buys cars and builds a good service around them. The AI engineer works at the "taxi company".
+**An everyday comparison:** a car maker designs engines. A taxi company does not. It buys cars and builds a good service around them. The AI engineer works at the "taxi company".
 
-## Why this course is different
+## How to learn it: avoid two extremes
 
-*[0:01](https://www.youtube.com/watch?v=ruxb9RjAv4E&t=1s)*
+Beginners often get stuck at one of two extremes:
 
-He says most AI courses fall at one of two extremes:
+1. **Too much maths.** Starting with transformer internals, backpropagation and PyTorch is useful for research, but many beginners give up when the formulas arrive.
+2. **Too shallow.** "Build a chatbot in 10 minutes." You press the buttons you are told to press and it works, but you cannot say *why* it works, so you cannot answer a single interview question about it.
 
-1. **Too much maths.** They start with transformer internals, backpropagation and PyTorch. That is useful for research, but many beginners give up. In the trailer he says this happened to him with Andrew Ng's machine learning course: the formulas arrived and his interest went.
-2. **Too shallow.** "Build a chatbot in 10 minutes." You press the buttons the teacher presses and it works, but you cannot say *why* it works, so you cannot answer a single interview question about it.
+Aim for the middle: build small programs, and make sure you can explain what each part does and why it is there.
 
-This course aims for the middle. He calls it **reverse-engineered**: they looked at what is asked in fresher and early-career AI interviews, and made lessons to answer those questions.
+## What you need before you start
 
-He is also honest about limits. In the trailer he says he cannot promise a job, a certificate or a salary. He promises only to teach what he has understood, in easy language.
+- A laptop and an internet connection. It does not need to be powerful.
+- A notebook, if you like to write notes by hand.
+- Basic Python: variables, lists, tuples, dictionaries, loops and functions. If Python is new to you, learn these first.
 
-## Who it is for, and what you need
-
-*[2:02](https://www.youtube.com/watch?v=ruxb9RjAv4E&t=122s) to [5:03](https://www.youtube.com/watch?v=ruxb9RjAv4E&t=303s)*
-
-**For:** college students, working professionals with one to three years of experience who want to switch, and people in service companies who want to join AI projects.
-
-**Not for:** people who want a PhD, or the maths behind deep learning.
-
-**You need:** a laptop, an internet connection, a notebook for handwritten notes, and basic Python. Basic means variables, lists, tuples, dictionaries, loops and functions. If Python is new to you, he suggests the Python part of his "DSA basics in four days" playlist, which he estimates at a little over one hour in total.
+You do not need the maths behind deep learning.
 
 ## The roadmap
 
-*[5:03](https://www.youtube.com/watch?v=ruxb9RjAv4E&t=303s)*
+The lessons are in six parts. Read them in order, because later ones build on earlier ones.
 
-He expects roughly 40 to 45 episodes of 30 to 60 minutes each. The week-by-week plan below is from the video description.
+| Part | Lessons | Topic | In plain words |
+|---|---|---|---|
+| 1 | 1 to 5 | LLM basics: [first call](02-first-llm-call.md), [system role and temperature](03-system-role-and-temperature.md), [tokens](04-tokens-explained.md), [JSON and Pydantic](05-json-and-pydantic.md) | Talk to an AI model from Python, and get clean data back |
+| 2 | 6 to 9 | [Prompt engineering](06-prompt-engineering.md), [ReAct](07-react-and-intro-to-agents.md), [prompt chaining](08-prompt-chaining.md), [streaming](09-streaming.md) | Ask well, split big jobs into steps, and show the answer as it is written |
+| 3 | 10 to 16 | [RAG](10-what-is-rag.md), [embeddings](11-embeddings.md), [a first RAG system](12-first-rag-system.md), [Qdrant](13-qdrant-vector-database.md), [multi-tenant RAG](14-multi-tenant-rag.md), [chunking](15-chunking-strategies.md), [RAG evaluation](16-rag-evaluation.md) | Let the model answer from your documents, then measure and improve the answers |
+| 4 | 17 to 21 | [Why LLMs fail at maths](17-why-llms-fail-at-maths.md), [a first agent](18-first-ai-agent.md), [benchmarks](19-arc-agi-3-and-benchmarks.md), LangGraph [basics](20-langgraph-basics.md) and [code](21-langgraph-implementation.md) | Let the model take actions, not only talk |
+| 5 | 22 to 26 | [Multi-agent systems](22-multi-agent-systems.md), [building one](23-build-multi-agent-system.md), [agent evaluation](24-agent-evaluation.md), [MCP](25-what-is-mcp.md), [your own MCP server](26-build-mcp-server.md) | Organise bigger agent systems and connect them to tools |
+| 6 | 27 to 32 | Evaluation, observability and guardrails ([ideas](27-eval-observability-guardrails.md), [practice](29-eval-observability-guardrails-practical.md)), [revision](28-ai-concepts-revision.md), [deployment](30-deployment.md), [security](31-ai-security-red-vs-blue.md), [multimodal AI](32-multimodal-ai.md) | Watch it, limit it, protect it, put it online, and go beyond text |
 
-| Week | Topic | In plain words |
-|---|---|---|
-| 1 | LLM fundamentals and APIs | Talk to an AI model from Python |
-| 2 | Prompt engineering, structured outputs | Ask well, and get clean data back |
-| 3 | RAG foundations | Let the model answer from your documents |
-| 4 | Advanced RAG, evaluation | Make those answers better, and measure them |
-| 5 | Agents and tool use | Let the model take actions, not only talk |
-| 6 | LangGraph, MCP, multi-agent | Organise bigger agent systems |
-| 7 | Observability, guardrails, security | Watch it, limit it, protect it |
-| 8 | Deployment, fine-tuning, capstone | Put it online for real users |
-| Bonus | Interview and resume preparation | |
-
-Do not worry if these words mean nothing yet. He says the same: on day one you only need a picture of where you are going.
-
-**Extra (not in the video):** a mini-glossary for the words above.
+Do not worry if these words mean nothing yet. On day one you only need a picture of where you are going. Here is a mini-glossary:
 
 | Word | Simple meaning |
 |---|---|
@@ -92,11 +73,9 @@ Do not worry if these words mean nothing yet. He says the same: on day one you o
 
 ## Why a cloud model and not a local one?
 
-*[6:05](https://www.youtube.com/watch?v=ruxb9RjAv4E&t=365s)*
+Many tutorials use **Ollama**, which runs a model on your own computer. It is free, but a model needs a lot of memory and works best with a good graphics card. A gaming laptop can handle it. On a 4 GB or 8 GB student laptop it will be very slow, or will not run.
 
-Many courses use **Ollama**, which runs a model on your own computer. It is free, but a model needs a lot of memory and works best with a good graphics card. He has a gaming laptop, so it works for him. On a 4 GB or 8 GB student laptop it will be very slow, or will not run.
-
-So the course uses **Groq**, a company that runs models on its own servers. Your laptop only sends a small text request and receives text back, so the laptop's power does not matter.
+So these notes use **Groq**, a company that runs models on its own servers. Your laptop only sends a small text request and receives text back, so the laptop's power does not matter.
 
 ```
 LOCAL (Ollama)                    CLOUD (Groq)
@@ -108,21 +87,19 @@ your laptop                       your laptop          Groq's servers
 +--------------------+
 ```
 
-> **Correction:** he describes Ollama as "a free LLM", like ChatGPT. Ollama is not a model. It is a *tool* that downloads and runs open models such as Llama, Gemma or Qwen ([Ollama docs](https://docs.ollama.com)). Compare a music player with a song: Ollama is the player, the model is the song.
+> **Common misconception:** Ollama is "a free LLM", like ChatGPT. In fact Ollama is not a model. It is a *tool* that downloads and runs open models such as Llama, Gemma or Qwen ([Ollama docs](https://docs.ollama.com)). Compare a music player with a song: Ollama is the player, the model is the song.
 
-Also do not confuse **Groq** (with a q, the company used here) with **Grok** (with a k, xAI's chatbot). Auto-captions mix them up constantly.
+Also do not confuse **Groq** (with a q, the company used here) with **Grok** (with a k, xAI's chatbot).
 
 ## Setup, step by step
 
-*[10:07](https://www.youtube.com/watch?v=ruxb9RjAv4E&t=607s) onwards.* He works on Windows, because he says most of his students do. Mac and Linux commands are added below.
+The steps work on Windows, Mac and Linux. Where the commands differ, both versions are shown.
 
-He also gives one piece of advice to keep for the whole course: **do not fear errors.** Close the window and try again. If it still fails, paste the exact error into ChatGPT or Claude along with your operating system.
+One piece of advice to keep for all the lessons: **do not fear errors.** Close the window and try again. If it still fails, paste the exact error into ChatGPT or Claude along with your operating system.
 
 ### 1. Python
 
-*[10:07](https://www.youtube.com/watch?v=ruxb9RjAv4E&t=607s)*
-
-Download it from [python.org/downloads](https://www.python.org/downloads/) and run the installer. In the video a terminal window asks a few Y/N questions, and he answers `Y` to nearly all of them. His version was 3.14.6.
+Download it from [python.org/downloads](https://www.python.org/downloads/) and run the installer. On Windows, python.org now offers the "Python install manager", which asks a few Y/N questions in a terminal window. Answering `Y` is fine for nearly all of them.
 
 Check it in a **new** terminal (Windows: press `Win + R`, type `powershell`, press Enter):
 
@@ -130,15 +107,13 @@ Check it in a **new** terminal (Windows: press `Win + R`, type `powershell`, pre
 python --version
 ```
 
-**Update (January 2027):** the newest Python is 3.15.3. You do not need to match his version exactly, because uv (step 4) can fetch the version a project asks for. On Windows, python.org now offers the "Python install manager"; that is where the Y/N questions come from. On a Mac the command may be `python3`.
+On a Mac the command may be `python3`. In January 2027 the newest Python is 3.15.3. Your version does not have to be the newest, because uv (step 4) can fetch the version a project asks for.
 
 ### 2. VS Code
 
-*[12:10](https://www.youtube.com/watch?v=ruxb9RjAv4E&t=730s)*
-
 VS Code is the editor where you write code. Download it from [code.visualstudio.com](https://code.visualstudio.com/). During installation on Windows, **keep "Add to PATH" ticked.**
 
-**What is PATH, and why does he insist on it?** PATH is a list of folders your computer searches when you type a command. If VS Code's folder is not on the list, typing `code` gives "command not found", even though the program is installed.
+**What is PATH, and why does it matter?** PATH is a list of folders your computer searches when you type a command. If VS Code's folder is not on the list, typing `code` gives "command not found", even though the program is installed.
 
 Then open the Extensions panel and install three extensions, all published by Microsoft:
 
@@ -147,8 +122,6 @@ Then open the Extensions panel and install three extensions, all published by Mi
 - **Jupyter**: run notebooks, where code runs in small cells
 
 ### 3. Git and GitHub
-
-*[14:10](https://www.youtube.com/watch?v=ruxb9RjAv4E&t=850s) and [17:15](https://www.youtube.com/watch?v=ruxb9RjAv4E&t=1035s)*
 
 **Git** records the history of your code on your computer. **GitHub** is a website that stores a copy online so that you can share it. Install Git from [git-scm.com](https://git-scm.com/), create a GitHub account, then tell Git who you are:
 
@@ -161,11 +134,9 @@ git config --global --list
 
 Use the same email as your GitHub account. The last command should show both values.
 
-At the end of the video he mentions setting a "username and password" in Git. These commands set a **name and an email** only. Git never asks you to store a password here; you sign in to GitHub separately the first time you push.
+These commands set a **name and an email** only. Git never asks you to store a password here; you sign in to GitHub separately the first time you push.
 
 ### 4. uv
-
-*[16:12](https://www.youtube.com/watch?v=ruxb9RjAv4E&t=972s)*
 
 **uv** installs Python packages (ready-made code written by other people). If you have used `pip install something`, uv does that job faster, and it also manages projects and Python versions.
 
@@ -189,17 +160,13 @@ Close the terminal, open a new one, and check:
 uv --version
 ```
 
-The reopening matters: a terminal reads PATH only when it starts, so the old window does not know about the new program. He had 0.11.26. The current docs show 0.14.0, and any recent version works for this course.
+The reopening matters: a terminal reads PATH only when it starts, so the old window does not know about the new program. The current docs show 0.14.0, and any recent version works for these lessons.
 
 ### 5. Windows Terminal (optional)
-
-*[17:15](https://www.youtube.com/watch?v=ruxb9RjAv4E&t=1035s)*
 
 A nicer terminal window with tabs, free in the Microsoft Store. You can skip it.
 
 ### 6. Groq account and API key
-
-*[18:16](https://www.youtube.com/watch?v=ruxb9RjAv4E&t=1096s)*
 
 An **API key** is a long secret string that tells a service who is calling. Treat it exactly like a password.
 
@@ -210,21 +177,17 @@ An **API key** is a long secret string that tells a service who is calling. Trea
 
 ### 7. Qdrant account, cluster and API key
 
-*[19:16](https://www.youtube.com/watch?v=ruxb9RjAv4E&t=1156s)*
-
-**Qdrant** is a vector database. You will not use it until the RAG weeks. A **cluster** is your own running copy of the database on their servers.
+**Qdrant** is a vector database. You will not use it until the RAG lessons. A **cluster** is your own running copy of the database on their servers.
 
 1. Open [cloud.qdrant.io](https://cloud.qdrant.io) and sign in with Google.
 2. Create a **free** cluster. Any name, default AWS option.
 3. Copy **two** things: the **API key** (shown only once) and the **cluster endpoint**, which is the web address of your database.
 
-> **Correction (it has changed):** he promises that you never need a credit card for this course. Qdrant's current docs say you must **add a credit card on the Billing Details screen to create a free cluster**, and that you will not be charged ([Qdrant: Create a Cluster](https://qdrant.tech/documentation/cloud/create-cluster/)). If you do not want to add a card, skip this step for now. Nothing in weeks 1 and 2 needs Qdrant, and [lesson 13](13-qdrant-vector-database.md) is where it is first used properly.
+> **Watch out: a card is needed.** Older guides say that Qdrant's free cluster needs no credit card. Qdrant's current docs say you must **add a credit card on the Billing Details screen to create a free cluster**, and that you will not be charged ([Qdrant: Create a Cluster](https://qdrant.tech/documentation/cloud/create-cluster/)). If you do not want to add a card, skip this step for now. Nothing before [lesson 13](13-qdrant-vector-database.md) needs it.
 
 There is a second reason to wait. An unused free cluster is **suspended after 1 week and deleted after 4 weeks** of inactivity. If you create it today and reach the RAG lessons next month, it may be gone.
 
 ### 8. Folder and `.env` file
-
-*[21:17](https://www.youtube.com/watch?v=ruxb9RjAv4E&t=1277s)*
 
 Keys must not be written inside your code, because you share code. They go in a separate file named `.env`. The values in it are called **environment variables**.
 
@@ -232,20 +195,18 @@ Windows PowerShell:
 
 ```powershell
 cd C:\Users\$env:USERNAME
-mkdir padho-with-pratyush
-cd padho-with-pratyush
+mkdir ai-engineering
+cd ai-engineering
 notepad .env
-mkdir week1
 ```
 
 Mac / Linux:
 
 ```bash
 cd ~
-mkdir padho-with-pratyush
-cd padho-with-pratyush
+mkdir ai-engineering
+cd ai-engineering
 touch .env
-mkdir week1
 ```
 
 Put this in `.env`, with your own values, and save:
@@ -256,19 +217,18 @@ QDRANT_URL=paste_your_cluster_endpoint_here
 QDRANT_API_KEY=paste_your_qdrant_key_here
 ```
 
-His rules: no spaces around `=`, no quotes, no commas, no full stop at the end. (The variable names are your choice, but your code must use exactly the same names.)
+The rules: no spaces around `=`, no quotes, no commas, no full stop at the end. (The variable names are your choice, but your code must use exactly the same names.)
 
-Finally, in VS Code choose **File → Open Folder** and open `padho-with-pratyush`. You should see `week1` and `.env`:
+Finally, in VS Code choose **File → Open Folder** and open `ai-engineering`. You should see `.env`. From lesson 2 on, each lesson's code gets its own folder next to it:
 
 ```
-padho-with-pratyush/
+ai-engineering/
 ├── .env        <- secrets, never shared
-└── week1/      <- your code goes here
+├── lesson02/   <- created in lesson 2
+└── lesson03/   <- created in lesson 3
 ```
 
 ### 9. Final check
-
-*[24:17](https://www.youtube.com/watch?v=ruxb9RjAv4E&t=1457s)*
 
 ```bash
 python --version
@@ -279,9 +239,9 @@ code --version
 
 If all four print a version, you are ready.
 
-**Extra (not in the video): a safer setup for your keys**
+### 10. Keep your keys safe
 
-- He suggests parking the new key in Notepad or WhatsApp for a few minutes. Avoid WhatsApp: the key then sits in a chat history and in backups. Paste it straight into `.env`, or use a password manager.
+- Do not park a new key in WhatsApp or another chat app, even for a few minutes: the key then sits in a chat history and in backups. Paste it straight into `.env`, or use a password manager.
 - Create a file named `.gitignore` next to `.env`, containing these two lines. Git will then never upload them:
 
   ```gitignore
@@ -291,9 +251,9 @@ If all four print a version, you are ready.
 
 - If a key ever leaks, delete it in the provider's console and create a new one. Removing it from your latest code is not enough, because Git keeps the history.
 
-## Free tiers today
+## Free plans today
 
-Free limits change often. These were checked on 1 January 2027. He sets up only Groq and Qdrant in the video; Gemini and OpenRouter are listed in the description.
+Free limits change often. These were checked on 1 January 2027. The setup above covers Groq and Qdrant; Gemini and OpenRouter are other free ways to call an LLM.
 
 | Service | Used for | Free tier | Card needed? |
 |---|---|---|---|
@@ -308,7 +268,7 @@ Notes:
 - **Gemini:** on the free tier, Google says your data is used to improve its products. Do not send private information.
 - **Too many requests?** You get error `429`. Wait a little and try again.
 
-> **Important change:** the model used throughout the videos, `llama-3.3-70b-versatile`, was shut down for free and developer accounts on **16 August 2026** ([Groq deprecations](https://console.groq.com/docs/deprecations)). These notes use `openai/gpt-oss-120b`, one of the replacements Groq recommends. Only the model name changes; the code works the same way.
+> **Model note:** many older tutorials use the model `llama-3.3-70b-versatile`. Groq shut it down for free and developer accounts on **16 August 2026** ([Groq deprecations](https://console.groq.com/docs/deprecations)). These notes use `openai/gpt-oss-120b`, one of the replacements Groq recommends. Only the model name changes; the code works the same way.
 
 ## Common mistakes
 
@@ -323,8 +283,6 @@ Notes:
 | A Windows command fails on a Mac | Different system | Use the Mac version above, or ask an AI assistant to translate it |
 
 ## Interview questions
-
-He asks no interview questions in this lesson. These are mine.
 
 **1. What is the difference between an AI engineer and an ML researcher?**
 A researcher creates or improves models, which needs deep maths and a lot of computing power. An AI engineer takes existing models and builds reliable products with them, using prompts, RAG, agents, evaluation and deployment. The AI engineer's work is closer to software engineering.

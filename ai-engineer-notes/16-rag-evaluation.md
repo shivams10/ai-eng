@@ -1,7 +1,5 @@
 # Lesson 16: RAG Evaluation
 
-> **Video:** [RAG Evaluation | The Most Imp AI Interview Question](https://www.youtube.com/watch?v=KhHr4Y6v2TE) · 43:13 · **Code:** [week4/rag_eval](https://github.com/perryvegehan/padho_with_pratyush_Ai_Enginner/tree/main/week4/rag_eval)
-
 ## In one minute
 
 Your RAG gives an answer. Is it right? And if it is wrong, **which part is to blame**? That is what RAG evaluation finds out. You write a small set of questions with known correct answers (a **golden dataset**), run them through your real RAG, and score each step. Two metrics check retrieval: **context precision** and **context recall**. Three check the LLM's answer: **faithfulness**, **answer relevancy** and **correctness**. Each low score points to a different fix.
@@ -18,8 +16,6 @@ Your RAG gives an answer. Is it right? And if it is wrong, **which part is to bl
 
 ## Why evaluation is harder than it looks
 
-[[1:01]](https://www.youtube.com/watch?v=KhHr4Y6v2TE&t=61s)
-
 On LeetCode you submit a program and test cases tell you if it passed. A RAG needs test cases too, but pass or fail is not enough.
 
 His analogy: a student fails an exam. People assume the student is not clever. But maybe the student is very clever and the **teacher** gave them wrong notes. Or maybe they studied a maths book for a physics exam. "Failed" does not tell you whose fault it was.
@@ -32,8 +28,6 @@ His analogy: a student fails an exam. People assume the student is not clever. B
 | The exam paper's answer key | Ground truth |
 
 ### The three points of failure
-
-[[4:02]](https://www.youtube.com/watch?v=KhHr4Y6v2TE&t=242s)
 
 ```text
 Knowledge base  -->  Retrieval (Qdrant)  -->  LLM  -->  Answer
@@ -52,8 +46,6 @@ Without evaluation, people often guess and "buy a better LLM" when the real prob
 
 ## Step 1: Build a golden dataset
 
-[[8:04]](https://www.youtube.com/watch?v=KhHr4Y6v2TE&t=484s)
-
 A **golden dataset** is a list of test questions with the correct answers. It is your set of LeetCode test cases. Each row has:
 
 - a **question**
@@ -63,17 +55,13 @@ A human, or an LLM checked by a human, writes it after reading the source docume
 
 **How many questions?** Enough to cover the knowledge base. Five may do for a tiny one. For his YouTube project he used around 30. A big knowledge base needs more, just as a hard LeetCode problem has more test cases than an easy one.
 
-> **Extra (not in the video):** include questions whose answer is **not** in your documents. The correct response is "I don't know", and a RAG that invents an answer there is dangerous. Also include questions worded the way real users ask, with different words from the document.
+> **Going deeper:** include questions whose answer is **not** in your documents. The correct response is "I don't know", and a RAG that invents an answer there is dangerous. Also include questions worded the way real users ask, with different words from the document.
 
 ## Step 2: Check retrieval
-
-[[10:05]](https://www.youtube.com/watch?v=KhHr4Y6v2TE&t=605s)
 
 Do not compare the final answer yet. Go layer by layer, and start with the context that Qdrant returned.
 
 ### Metric 1: Context precision
-
-[[11:05]](https://www.youtube.com/watch?v=KhHr4Y6v2TE&t=665s)
 
 **Question it answers:** of the chunks I got, how many were useful?
 
@@ -95,8 +83,6 @@ Precision = 2 / 3 = **0.67**. Low precision means there is junk in the context.
 
 ### Metric 2: Context recall
 
-[[13:07]](https://www.youtube.com/watch?v=KhHr4Y6v2TE&t=787s)
-
 **Question it answers:** of everything useful in the knowledge base, how much did I get?
 
 ```text
@@ -114,8 +100,6 @@ The LLM will say 12. The right answer is 12 + 3 = 15. Precision looked perfect, 
 
 ### The two together
 
-[[17:12]](https://www.youtube.com/watch?v=KhHr4Y6v2TE&t=1032s)
-
 | Situation | Precision | Recall |
 |---|---|---|
 | 2 relevant lines exist, 1 returned, no junk | 1/1 = 1.0 | 1/2 = 0.5 |
@@ -124,7 +108,7 @@ The LLM will say 12. The right answer is 12 + 3 = 15. Precision looked perfect, 
 
 **If either is low, retrieval is the problem.** Do not touch the LLM yet. If both are high and the answer is still wrong, move on to the LLM.
 
-> **Extra (not in the video): the Ragas version of precision looks at order too.** Ragas is a popular RAG evaluation library. Its *context precision* rewards putting relevant chunks at the top: it takes the precision at each position where a relevant chunk sits, and averages those.
+> **Going deeper: the Ragas version of precision looks at order too.** Ragas is a popular RAG evaluation library. Its *context precision* rewards putting relevant chunks at the top: it takes the precision at each position where a relevant chunk sits, and averages those.
 >
 > | Retrieved order (R = relevant, x = junk) | Simple precision | Ragas context precision |
 > |---|---|---|
@@ -135,8 +119,6 @@ The LLM will say 12. The right answer is 12 + 3 = 15. Precision looked perfect, 
 > So a score from his code and a score from Ragas with the same name are not comparable. ([Ragas docs](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/context_precision/))
 
 ## Step 3: Check the LLM's answer
-
-[[19:12]](https://www.youtube.com/watch?v=KhHr4Y6v2TE&t=1152s)
 
 Each of these compares the answer with something different. This one picture is most of the lesson:
 
@@ -158,15 +140,11 @@ The point of a RAG is to answer from *your* documents. If general knowledge were
 
 ### Metric 4: Correctness
 
-[[22:14]](https://www.youtube.com/watch?v=KhHr4Y6v2TE&t=1334s)
-
 **Question it answers:** does the final answer match the ground truth?
 
 Nobody cares here how the answer was made. This is the final marking of the exam paper.
 
 ### Faithful or correct? The difference interviewers ask about
-
-[[24:16]](https://www.youtube.com/watch?v=KhHr4Y6v2TE&t=1456s)
 
 Suppose the truth is 12 days.
 
@@ -183,8 +161,6 @@ Row 4 looks good but is a warning. The model used its own memory. Today it was r
 
 ### Metric 5: Answer relevancy
 
-[[26:18]](https://www.youtube.com/watch?v=KhHr4Y6v2TE&t=1578s)
-
 **Question it answers:** did it answer what was asked?
 
 Question: "When do promotions happen?" The LLM replies with a dictionary definition: "Promotion refers to ...". The sentence may be true, but nobody asked what a promotion is. You asked **when**.
@@ -192,8 +168,6 @@ Question: "When do promotions happen?" The LLM replies with a dictionary definit
 Relevancy does not check facts. "Promotions happen in July" is fully relevant and possibly wrong.
 
 ## Step 4: What to fix
-
-[[28:18]](https://www.youtube.com/watch?v=KhHr4Y6v2TE&t=1698s)
 
 Two settings control retrieval: **top-k**, how many chunks you ask for, and the **score threshold**, the minimum similarity a chunk must have.
 
@@ -207,13 +181,11 @@ Two settings control retrieval: **top-k**, how many chunks you ask for, and the 
 
 Precision and recall pull against each other. Asking for 10 chunks when only 2 lines exist gives you those 2 plus 8 lines of junk (precision 0.2). Asking for 1 chunk when 2 are needed loses one (recall 0.5).
 
-> **Correction:** While summarising at [[30:18]](https://www.youtube.com/watch?v=KhHr4Y6v2TE&t=1818s) he says to lower the threshold for low precision, and lower it for low recall too. The first is a slip of the tongue. A minute earlier he gives the right advice: for low precision, **add or raise** the threshold so that weak matches are dropped.
+> **Correction:** While summarising at he says to lower the threshold for low precision, and lower it for low recall too. The first is a slip of the tongue. A minute earlier he gives the right advice: for low precision, **add or raise** the threshold so that weak matches are dropped.
 
-> **Extra (not in the video):** if changing top-k and the threshold does not help, look at the chunking (Lesson 15), try a better embedding model, add filters (Lesson 14), or add a *reranker*, a second model that re-sorts the retrieved chunks. For faithfulness, "do not hallucinate" alone is a weak instruction. It works better to say exactly what to do: "Use only the context. If the answer is not there, say you don't know."
+> **Going deeper:** if changing top-k and the threshold does not help, look at the chunking (Lesson 15), try a better embedding model, add filters (Lesson 14), or add a *reranker*, a second model that re-sorts the retrieved chunks. For faithfulness, "do not hallucinate" alone is a weak instruction. It works better to say exactly what to do: "Use only the context. If the answer is not there, say you don't know."
 
 ## His code, step by step
-
-[[32:18]](https://www.youtube.com/watch?v=KhHr4Y6v2TE&t=1938s)
 
 The file `rag_evalu.py` is about 1,000 lines, mostly because of spacing. He says openly that Claude wrote it and that he did not type a line. His point: writing code is now the easy part; knowing **what** to build and **whether it works** is the skill. It has three parts.
 
@@ -237,8 +209,6 @@ Any score under 0.7 prints a diagnosis such as "Retrieval is returning irrelevan
 
 ### The result he walks through
 
-[[38:21]](https://www.youtube.com/watch?v=KhHr4Y6v2TE&t=2301s)
-
 Question: "How many vacation days do I get?"
 
 | Retrieved chunk | Score | Relevant? |
@@ -254,7 +224,7 @@ Question: "How many vacation days do I get?"
 
 So only precision needs work. His advice: do not expect 100% everywhere. Adjust, measure again, and stop when the system is stable and good enough.
 
-> **Extra (not in the video):** look at that 0.33 again. Only **one** relevant chunk exists and top-k is 3, so the best possible precision is 1/3. The alarm at 0.7 will ring for that question for ever, even with perfect retrieval. Before you chase a low score, work out the highest score that is possible.
+> **Going deeper:** look at that 0.33 again. Only **one** relevant chunk exists and top-k is 3, so the best possible precision is 1/3. The alarm at 0.7 will ring for that question for ever, even with perfect retrieval. Before you chase a low score, work out the highest score that is possible.
 
 ## Full example
 
@@ -447,7 +417,7 @@ A: You get 24 days of paid leave per year.
 
 **Watch the number of calls.** His full script makes 8 LLM calls per question (1 answer, 3 for precision, and 1 each for the other four metrics), so 40 calls for five questions. Groq limits requests per minute and per day, so check your own numbers on the [Groq limits page](https://console.groq.com/settings/limits) before running a big dataset.
 
-## Extra (not in the video): how Ragas defines these metrics
+## How Ragas defines these metrics
 
 His judge gives one overall score. Ragas breaks the text into small claims and counts them, which is easier to check.
 

@@ -1,7 +1,5 @@
 # Lesson 30: Deployment
 
-> **Video:** [Deployment Explained Like Never Before | AI Engineering Series](https://www.youtube.com/watch?v=gZT-ApWAw84) · 15:53 · **Code:** none (this is a concept lesson)
-
 ## In one minute
 
 **Deployment** means moving your code from your laptop to a computer that is always on and that other people can reach. When more users arrive, you either take a bigger server (vertical scaling) or more servers (horizontal scaling). An AI app needs all of this plus extra care, because each answer is slow, costs money, can be attacked with plain words, and depends on another company's rate limits. Always set a spending limit, and never put API keys in your code.
@@ -13,9 +11,9 @@
 - Why an AI app is a chef and a normal app is a vending machine
 - Rate limits on both sides: yours and the LLM provider's
 - How to protect your keys and your bill
-- Extra: a small production-style API, safe rollouts, and free places to deploy
+- How to build a small production-style API, safe rollouts, and free places to deploy
 
-## What is deployment? [[1:02]](https://www.youtube.com/watch?v=gZT-ApWAw84&t=62s)
+## What is deployment?
 
 When you code, your app runs at `localhost` on your laptop. That has four problems:
 
@@ -26,29 +24,29 @@ When you code, your app runs at `localhost` on your laptop. That has four proble
 | It is small | A laptop has perhaps 8 CPU cores and 8 to 32 GB of RAM |
 | Others cannot open it | `localhost` only works on your own machine |
 
-**CPU cores** decide how many things can run at the same time. **RAM** is the working memory. If watching YouTube takes 25% of your CPU, your laptop cannot serve it to 200,000 people.
+**CPU cores** decide how many things can run at the same time. **RAM** is the working memory. If streaming a film takes 25% of your CPU, your laptop cannot serve it to 200,000 people.
 
 So you use a bigger computer, called a **server**. Google, Amazon, Microsoft and Akamai keep many of them in buildings called **data centres** and rent them out. This is **cloud computing**.
 
-His short version: Ctrl + C your code from the laptop, Ctrl + V it on Google's "big laptop", and run it there.
+In short: Ctrl + C your code from the laptop, Ctrl + V it on Google's "big laptop", and run it there.
 
 ```text
 Laptop (localhost)  --copy the code-->  Server (always on, public address)  <--  users
 ```
 
-What you get [[3:03]](https://www.youtube.com/watch?v=gZT-ApWAw84&t=183s):
+What you get:
 
 1. **A public address.** The server has a public IP address. **DNS** is the phone book that turns a name such as `google.com` into that address.
 2. **It stays on.** The cloud company takes care of power and internet.
-3. **Size.** At an earlier job he used servers with 256 cores and 1 TB of RAM.
+3. **Size.** A server can have 256 cores and 1 TB of RAM.
 
-It is not free. He gives the idea with example prices: about ₹10,000 for a small server and about ₹1 crore for the 256-core one. Treat these as illustrations, not as real quotes.
+It is not free. To get the idea, imagine about ₹10,000 for a small server and about ₹1 crore for the 256-core one. These numbers are illustrations, not real quotes.
 
-> **Extra (not in the video):** "Ctrl + C, Ctrl + V" is a picture. In practice you push the code to GitHub and the platform copies it, installs the packages and starts it. Many teams use **Docker**, which packs the code together with everything it needs, so that it runs the same way everywhere.
+> **Going deeper:** "Ctrl + C, Ctrl + V" is a picture. In practice you push the code to GitHub and the platform copies it, installs the packages and starts it. Many teams use **Docker**, which packs the code together with everything it needs, so that it runs the same way everywhere.
 
-> **Extra (not in the video):** He says the cloud is guaranteed to be on 24/7, with very little downtime. Providers promise a percentage, not 100%. For a single EC2 server, AWS aims for at least 99.5% uptime. That allows up to 0.5% × 720 hours = 3.6 hours of downtime in a 30-day month. For more safety, run at least two servers in different places.
+> **Common misconception:** A cloud server is guaranteed to be on 24/7. In fact, providers promise a percentage, not 100%. For a single EC2 server, AWS aims for at least 99.5% uptime. That allows up to 0.5% × 720 hours = 3.6 hours of downtime in a 30-day month. For more safety, run at least two servers in different places.
 
-## Scaling [[6:04]](https://www.youtube.com/watch?v=gZT-ApWAw84&t=364s)
+## Scaling
 
 **Scaling** means handling more users. Think of a restaurant with room for 10 people when 20 people arrive.
 
@@ -59,9 +57,9 @@ It is not free. He gives the idea with example prices: about ₹10,000 for a sma
 | Good | Simple, no code changes | No fixed upper limit, and one can fail |
 | Bad | The biggest machine is a hard limit | You need a load balancer and shared data |
 
-> **Correction:** He says a server of double size costs far more than double (₹10,000 becomes ₹40,000), as with TVs. Within one cloud server family, prices usually rise **in line** with size. AWS m7i servers in the US cost about $0.1008, $0.2016 and $0.4032 per hour for 8, 16 and 32 GB. Each step doubles both the size and the price. ([m7i.xlarge](https://www.devzero.io/instances/aws/m7i.xlarge), [m7i.2xlarge](https://www.devzero.io/instances/aws/m7i.2xlarge)) The real reasons to avoid endless vertical scaling are the hard limit, the restart when you change size, and the fact that one broken machine stops everything.
+> **Common misconception:** A server of double size costs far more than double (₹10,000 becomes ₹40,000), as with TVs. In fact, within one cloud server family, prices usually rise **in line** with size. AWS m7i servers in the US cost about $0.1008, $0.2016 and $0.4032 per hour for 8, 16 and 32 GB. Each step doubles both the size and the price. ([m7i.xlarge](https://www.devzero.io/instances/aws/m7i.xlarge), [m7i.2xlarge](https://www.devzero.io/instances/aws/m7i.2xlarge)) The real reasons to avoid endless vertical scaling are the hard limit, the restart when you change size, and the fact that one broken machine stops everything.
 
-### Load balancing and shared data [[8:06]](https://www.youtube.com/watch?v=gZT-ApWAw84&t=486s)
+### Load balancing and shared data
 
 With two restaurants, Sita Hotel and Gita Hotel, two new problems appear:
 
@@ -77,9 +75,9 @@ flowchart LR
     S2 --> DB
 ```
 
-> **Extra (not in the video):** The father and daughter problem is very real for chat apps. The LLM has no memory. If server 1 keeps the chat in its own RAM and the next message goes to server 2, the bot forgets everything. Store the chat history in a shared database or Redis (a fast shared memory), with an ID for each chat.
+The father and daughter problem is very real for chat apps. The LLM has no memory. If server 1 keeps the chat in its own RAM and the next message goes to server 2, the bot forgets everything. Store the chat history in a shared database or Redis (a fast shared memory), with an ID for each chat.
 
-## What is different in AI deployment? [[9:07]](https://www.youtube.com/watch?v=gZT-ApWAw84&t=547s)
+## What is different in AI deployment?
 
 Everything above still applies. But normal software is a **vending machine**: press the button for Lay's and Lay's comes out. An AI app is a **chef**: people can ask for anything, and the chef needs time to cook.
 
@@ -94,26 +92,26 @@ Everything above still applies. But normal software is a **vending machine**: pr
 
 Every LLM call takes time, so keep an eye on it. Show the answer while it is being written ([Lesson 9: streaming](09-streaming.md)), use a smaller model when it is good enough, and set a timeout.
 
-### 2. Every request costs money [[11:09]](https://www.youtube.com/watch?v=gZT-ApWAw84&t=669s)
+### 2. Every request costs money
 
 If a thousand people sit on a sofa one after another, the sofa-maker pays nothing extra. With an LLM, each message costs money, so the bill grows in line with use.
 
-> **Extra (not in the video):** A worked example with Groq's `openai/gpt-oss-20b` at $0.17 per million input tokens and $0.36 per million output tokens (checked 1 January 2027). One question uses 1,500 input and 300 output tokens:
->
-> - One question: (1,500 × 0.17 + 300 × 0.36) / 1,000,000 = $0.000363
-> - 1,000 users × 10 questions a day = 10,000 questions = **$3.63 a day, about $109 a month**
->
-> A model that costs ten times more per token turns this into about $1,090. To save money: shorter prompts, a limit on output tokens, a smaller model, and **caching** (saving an answer and using it again for the same question).
+A worked example with Groq's `openai/gpt-oss-20b` at $0.17 per million input tokens and $0.36 per million output tokens (checked 1 January 2027). One question uses 1,500 input and 300 output tokens:
 
-### 3. It can be attacked with plain words [[12:09]](https://www.youtube.com/watch?v=gZT-ApWAw84&t=729s)
+- One question: (1,500 × 0.17 + 300 × 0.36) / 1,000,000 = $0.000363
+- 1,000 users × 10 questions a day = 10,000 questions = **$3.63 a day, about $109 a month**
+
+A model that costs ten times more per token turns this into about $1,090. To save money: shorter prompts, a limit on output tokens, a smaller model, and **caching** (saving an answer and using it again for the same question).
+
+### 3. It can be attacked with plain words
 
 Normal security is still needed. In addition, anyone can try to talk the AI into doing something wrong, such as "delete everything on this server". So check two things: what people may ask, and what the agent is **able** to do. This is the job of guardrails. See [Lesson 27](27-eval-observability-guardrails.md) and [Lesson 31](31-ai-security-red-vs-blue.md).
 
-### 4. Rate limits on two sides [[13:09]](https://www.youtube.com/watch?v=gZT-ApWAw84&t=789s)
+### 4. Rate limits on two sides
 
 A **rate limit** is a maximum number of requests in a period of time. Your app has one, and the LLM provider has its own.
 
-His example: your interview platform can take 1,000 students a day, but the LLM provider allows 200 interviews a day.
+Example: your interview platform can take 1,000 students a day, but the LLM provider allows 200 interviews a day.
 
 ```text
 students who can finish = min(your limit, provider's limit) = min(1000, 200) = 200
@@ -122,21 +120,21 @@ left waiting            = 1000 - 200 = 800
 
 So plan with the **smaller** number. Also count correctly: one interview may need 20 LLM calls, so 200 calls a day would be only 10 interviews.
 
-> **Extra (not in the video):** When you go over the limit, the provider answers with HTTP status **429 Too Many Requests**. It may include a `Retry-After` header with the number of seconds to wait. Providers usually limit both requests and tokens, per minute and per day. If you get a 429, do not retry at once. Wait longer each time (1 s, 2 s, 4 s) and add a little randomness, so that all users do not retry at the same moment. This is called **exponential backoff with jitter**.
+When you go over the limit, the provider answers with HTTP status **429 Too Many Requests**. It may include a `Retry-After` header with the number of seconds to wait. Providers usually limit both requests and tokens, per minute and per day. If you get a 429, do not retry at once. Wait longer each time (1 s, 2 s, 4 s) and add a little randomness, so that all users do not retry at the same moment. This is called **exponential backoff with jitter**.
 
-### 5. Set a maximum spend [[14:09]](https://www.youtube.com/watch?v=gZT-ApWAw84&t=849s)
+### 5. Set a maximum spend
 
 Imagine that you sleep, someone sends endless requests to your agent, and you wake up to an LLM bill of ₹2 crore. Set a limit such as "not more than ₹1 lakh a day". When it is reached, the app stops calling the LLM. A few unhappy users are better than a bill you cannot pay.
 
-> **Extra (not in the video):** Set it in two places. Use the spending limit in the provider's dashboard, if it has one, and count the cost in your own code, as in the example below.
+Set the limit in two places. Use the spending limit in the provider's dashboard, if it has one, and count the cost in your own code, as in the example below.
 
-### 6. Protect your API keys [[14:09]](https://www.youtube.com/watch?v=gZT-ApWAw84&t=849s)
+### 6. Protect your API keys
 
 Never write a Groq or Gemini key in your code. Keep it in `.env` on your laptop and add `.env` to `.gitignore`. On the server, use the platform's "environment variables" or "secrets" page. Never put a key in website JavaScript, because every visitor can read it. If a key leaks, delete it and create a new one. Removing it from the latest commit is not enough, because Git keeps the history.
 
 ## Full example
 
-> **Extra (not in the video):** He shows no code here. This small API puts the ideas together: a key check, a rate limit, an input limit, a daily budget, a timeout, retries with backoff, a fallback model and a health check.
+This small API puts the ideas together: a key check, a rate limit, an input limit, a daily budget, a timeout, retries with backoff, a fallback model and a health check.
 
 Setup: `uv add fastapi uvicorn groq python-dotenv`. In `.env`, set `GROQ_API_KEY=...` and a long random `APP_KEY=...` (the key that your own users send).
 
@@ -206,7 +204,7 @@ def ask(question: Question):
     return {"answer": answer, "spent_today_usd": round(spend["usd"], 6)}
 ```
 
-I tested it with the LLM replaced by a fixed reply, so the protection is tested but no real LLM call was made. Real output, with long error details shortened:
+This code was tested with the LLM replaced by a fixed reply, so the protection is tested but no real LLM call was made. Real output, with long error details shortened:
 
 | Request | Status | Answer |
 |---|---|---|
@@ -222,9 +220,9 @@ When the first model always answered 429, the app waited three times (0.46 s, 0.
 
 What the code leaves out: it keeps its counters in memory. They disappear on restart, and two servers would each have their own. Use Redis or a database for a real product.
 
-## Extra: where to deploy for free
+## Where to deploy for free
 
-> **Extra (not in the video):** He says he will try Render in a later video. These limits were checked on 1 January 2027 and change often.
+These limits were checked on 1 January 2027 and change often.
 
 | Platform | Free plan | Watch out for |
 |---|---|---|
@@ -245,9 +243,9 @@ To deploy the example on Render:
 
 `0.0.0.0` means "accept visitors from outside". With the default `127.0.0.1`, only the server itself could open the app.
 
-## Extra: releasing a new prompt or model safely
+## Releasing a new prompt or model safely
 
-> **Extra (not in the video, listed in its description):** Changing one sentence in a prompt can break an AI app, so treat prompts like code.
+Changing one sentence in a prompt can break an AI app, so treat prompts like code.
 
 | Step | What you do |
 |---|---|
@@ -261,9 +259,9 @@ To deploy the example on Render:
 
 A canary asks "is it safe?". An A/B test asks "is it better?".
 
-## Extra: why a 256-core server still struggles with an LLM
+## Why a 256-core server still struggles with an LLM
 
-> **Extra (not in the video, listed in its description):** To write one token, the model must read nearly all its weights (its learned numbers) from memory. So the speed depends mostly on how fast memory can be read. A GPU (graphics processor) has much faster memory than a normal server's CPU. That is why most apps call an API such as Groq or Gemini instead of running a large model themselves. Your own server then only needs to be small.
+To write one token, the model must read nearly all its weights (its learned numbers) from memory. So the speed depends mostly on how fast memory can be read. A GPU (graphics processor) has much faster memory than a normal server's CPU. That is why most apps call an API such as Groq or Gemini instead of running a large model themselves. Your own server then only needs to be small.
 
 ## Common mistakes
 
@@ -276,8 +274,6 @@ A canary asks "is it safe?". An A/B test asks "is it better?".
 - **Changing a prompt directly in production** without running evals.
 
 ## Interview questions
-
-These come from the **video description**. The answers are mine.
 
 **1. How is deploying an AI app different from deploying a normal web app?**
 Everything a web app needs is still needed: servers, scaling and security. In addition, answers are slow, each request costs money, output can change from run to run, users can attack with plain text, and you depend on an outside provider. So you add streaming, budgets, evals, guardrails and fallbacks.
@@ -300,7 +296,7 @@ In environment variables or a secrets manager on the server. Never in the code, 
 **7. What is the difference between authentication and authorization?**
 Authentication asks who you are, for example by login. Authorization asks what you are allowed to do. In a college app, a student and a teacher are both logged in, but only the teacher may change marks.
 
-**8. Vertical or horizontal scaling: which one do you choose? (extra)**
+**8. Vertical or horizontal scaling: which one do you choose?**
 Start with one modest server and make it bigger while that is easy. Move to several servers when you reach the limit or need the app to survive a failure. AI apps mostly wait for the LLM provider, so the provider's rate limit is often the real limit, and more servers will not help with that.
 
 ## Quick revision

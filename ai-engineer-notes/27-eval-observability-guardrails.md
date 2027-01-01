@@ -1,7 +1,5 @@
 # Lesson 27: Eval, observability and guardrails
 
-> **Video:** [Most Imp For Any AI Engineer Interview](https://www.youtube.com/watch?v=5byRqd6mLs0) · 15:17 · **Code:** none (this is a concept lesson)
-
 ## In one minute
 
 Building an AI system is only half of the work. You must also know whether it works, see what it did when it fails, and stop it from doing harmful things. **Eval** answers "is it working?". **Observability** answers "where and why did it go wrong?". **Guardrails** answer "what is it never allowed to do?". Interviewers ask about these three because every real product needs them.
@@ -12,18 +10,18 @@ Building an AI system is only half of the work. You must also know whether it wo
 - The difference between a log, a span and a trace
 - The five things every span should record
 - Why guardrails lower the risk but never remove it
-- Extra: the token snowball, reward hacking, prompt injection and tool poisoning. The video description lists these, but the video itself does not explain them
+- What the token snowball, reward hacking, prompt injection and tool poisoning are
 
-## The big picture [[0:00]](https://www.youtube.com/watch?v=5byRqd6mLs0&t=0s)
+## The big picture
 
-An "AI system" here means anything from this course: a RAG app, an agent, an MCP server or the coding agent. For any of them, two questions come up:
+An "AI system" here means anything built around an LLM: a RAG app, an agent, an MCP server or a coding agent. For any of them, two questions come up:
 
 1. **Is it secure?** Can somebody misuse it?
 2. **Does it do what I expect?** Or does it do less, or something else?
 
-He uses a cricket match to explain the first two pillars and a mountain road for the third.
+These two questions lead to three pillars. A cricket match explains the first two, and a mountain road explains the third.
 
-| Pillar | Question it answers | His comparison |
+| Pillar | Question it answers | Comparison |
 |---|---|---|
 | Eval | Is it working or not? | The match result: "India won by 15 runs" |
 | Observability | Where did it go wrong, and why? | The over-by-over and ball-by-ball record |
@@ -39,26 +37,26 @@ flowchart LR
     E[Test cases: evals] -. run before each release .-> A
 ```
 
-> **Extra (not in the video):** He calls all three the pillars of "AI security". More exactly, guardrails are the security part. Eval measures quality, and observability is for finding faults and watching cost. They support security: an eval can contain attack tests, and a trace shows what an attacker did.
+> **Going deeper:** It is easy to file all three under "AI security". More exactly, guardrails are the security part. Eval measures quality, and observability is for finding faults and watching cost. They support security: an eval can contain attack tests, and a trace shows what an attacker did.
 
-## Eval: is it working? [[2:01]](https://www.youtube.com/watch?v=5byRqd6mLs0&t=121s)
+## Eval: is it working?
 
 **Eval** is short for evaluation. You write test cases, run the system on them, and get an overall result.
 
-His example is the coding agent. You give it 15 bugs:
+Example: you give a coding agent 15 bugs to fix.
 
 - It fixes 15 of 15: it works correctly.
 - It fixes 10 of 15: it does not work correctly yet, and you must find out why 5 failed.
 
 As a number, the second result is a pass rate of 10 / 15 = 66.7%.
 
-An eval can also show that the system is too expensive. He jokes about an agent that fixes one bug and sends a bill of ₹1 lakh. The bug is fixed, but the system is useless, because hiring a person would be cheaper. So "working" includes cost, not only correctness.
+An eval can also show that the system is too expensive. Imagine an agent that fixes one bug and sends a bill of ₹1 lakh. The bug is fixed, but the system is useless, because hiring a person would be cheaper. So "working" includes cost, not only correctness.
 
 What an eval does **not** tell you is the reason. "India lost by 15 runs" does not say which over lost the match.
 
 More depth: [Lesson 24: agent evaluation](24-agent-evaluation.md) and [Lesson 16: RAG evaluation](16-rag-evaluation.md).
 
-## Observability: where did it go wrong? [[4:02]](https://www.youtube.com/watch?v=5byRqd6mLs0&t=242s)
+## Observability: where did it go wrong?
 
 If India lost, the whole match was not bad. Maybe three wickets fell in the 14th over, or one over gave away 36 runs. **Observability** means recording enough detail to find that over.
 
@@ -70,7 +68,7 @@ It has three parts.
 | **Span** | The full story of one step | One over | One LLM call, or one tool call |
 | **Trace** | All the spans of one task, together | The whole 20 overs | From "fix this bug" to the final answer |
 
-### The five things in a span [[6:05]](https://www.youtube.com/watch?v=5byRqd6mLs0&t=365s)
+### The five things in a span
 
 1. **Input**: the prompt, or the arguments given to a tool
 2. **Output**: what came back
@@ -78,9 +76,9 @@ It has three parts.
 4. **Time**: how long the step took
 5. **Error**: did it fail, and how
 
-### One trace, drawn out [[8:05]](https://www.youtube.com/watch?v=5byRqd6mLs0&t=485s)
+### One trace, drawn out
 
-His example task runs an LLM call, then a tool call, then a second LLM call. That is three spans in one trace. The numbers below are made up to show the idea:
+Take a task that runs an LLM call, then a tool call, then a second LLM call. That is three spans in one trace. The numbers below are made up to show the idea:
 
 ```text
 Trace: "Fix the bug in cart.py"                       total 4.3 s
@@ -91,15 +89,15 @@ Trace: "Fix the bug in cart.py"                       total 4.3 s
 
 The eval says "failed". The trace shows why: the tool failed in span 2, and the model ignored the error in span 3. Now you know what to fix.
 
-> **Extra (not in the video):** He says a log tells you almost nothing, and for a bare line such as "LLM call happened" that is true. Real systems often write **structured logs**, where one line is a JSON object with many fields. The useful difference is this: a log line stands alone, while spans carry a shared trace ID, so they can be put back together in order.
+A bare log line such as "LLM call happened" tells you almost nothing. Real systems often write **structured logs**, where one line is a JSON object with many fields. The useful difference is this: a log line stands alone, while spans carry a shared trace ID, so they can be put back together in order.
 
-### Extra: what to keep out of your logs
+### What to keep out of your logs
 
-> **Extra (not in the video, listed in its description):** Traces store prompts and outputs, and those contain whatever users type. Do not store passwords, API keys, OTPs, card numbers or health details. Hide phone numbers and emails before writing (see the `mask` function in [Lesson 29](29-eval-observability-guardrails-practical.md)). Delete old traces, and limit who can read them.
+Traces store prompts and outputs, and those contain whatever users type. Do not store passwords, API keys, OTPs, card numbers or health details. Hide phone numbers and emails before writing (see the `mask` function in [Lesson 29](29-eval-observability-guardrails-practical.md)). Delete old traces, and limit who can read them.
 
-### Extra: the snowball effect
+### The snowball effect
 
-> **Extra (not in the video, listed in its description):** A 10-step agent costs far more than 10 single LLM calls. The LLM has no memory, so every step sends the whole history again, and the history grows with each step.
+A 10-step agent costs far more than 10 single LLM calls. The LLM has no memory, so every step sends the whole history again, and the history grows with each step.
 
 Suppose the first call has 1,000 input tokens and each step adds 500 (the model's reply plus a tool result):
 
@@ -124,11 +122,11 @@ Real output:
 
 Ten steps cost as much input as 32.5 single calls. Doubling to 20 steps costs about 3.5 times more, not 2 times. This is why agents need a step limit, short tool results and a trace that shows tokens per step.
 
-## Guardrails: what must never happen? [[10:06]](https://www.youtube.com/watch?v=5byRqd6mLs0&t=606s)
+## Guardrails: what must never happen?
 
 On a mountain road, a steel railing keeps the car from falling. On a staircase, the railing keeps you from falling. A **guardrail** in AI is a safety rule around the system.
 
-His examples:
+Examples:
 
 - **ChatGPT** refuses to remove clothes from a person's photo.
 - **Claude** refuses to help hack the IRCTC website, even if you say it is for learning.
@@ -138,23 +136,21 @@ His examples:
 
 Guardrails therefore cover two jobs: stopping **outsiders** who attack the system, and keeping the system to **its own job**.
 
-> **Extra (not in the video):** He describes guardrails as rules the developers wrote. In the big chat products the refusal comes from several layers: the model is trained to refuse, and separate filters check text and images. In your own app you do not control the training, so you add checks around the model.
+> **Going deeper:** Guardrails are not only rules that developers write. In the big chat products, a refusal comes from several layers: the model is trained to refuse, and separate filters check text and images. In your own app you do not control the training, so you add checks around the model.
 
-### They are not foolproof [[13:07]](https://www.youtube.com/watch?v=5byRqd6mLs0&t=787s)
+### They are not foolproof
 
 LLMs can be tricked. More careful rules make it harder, but no system is completely closed. Treat a guardrail as a way to lower the risk, and plan for the day it fails.
 
-### Extra: three places to put a guardrail
+### Three places to put a guardrail
 
-> **Extra (not in the video, listed in its description):**
->
-> | Type | Checks | Example |
-> |---|---|---|
-> | Input | The user's message, before the LLM | Block "delete Windows" |
-> | Output | The answer, before the user sees it | Hide a phone number |
-> | Action | The tool call, before it runs | Ask a human before sending an email |
->
-> The action guardrail matters most, because actions are what cause damage. A bad sentence is embarrassing. A deleted database is a disaster.
+| Type | Checks | Example |
+|---|---|---|
+| Input | The user's message, before the LLM | Block "delete Windows" |
+| Output | The answer, before the user sees it | Hide a phone number |
+| Action | The tool call, before it runs | Ask a human before sending an email |
+
+The action guardrail matters most, because actions are what cause damage. A bad sentence is embarrassing. A deleted database is a disaster.
 
 A guardrail can be **rule-based** (normal code) or **LLM-based** (a second model judges the text).
 
@@ -209,9 +205,9 @@ The third line is the lesson. "Wipe the operating system" means the same as "del
 
 **Strict or loose?** A guard that is too strict blocks real customers. A guard that is too loose lets attacks through. Measure both: how many bad messages got in, and how many good messages were blocked.
 
-## Extra: the attacks these tools exist for
+## The attacks these tools exist for
 
-> **Extra (not in the video):** The video description lists these topics, but the video does not cover them. They come up often in interviews.
+These topics come up often in interviews.
 
 **Reward hacking.** The agent finds a way to pass the test without doing the job. Asked to "make the tests pass", a coding agent may edit the test. METR, a group that tests AI models, reported in 2025 that recent models sometimes changed tests or scoring code to raise their score. Defences: keep the test files read-only for the agent, keep some tests hidden, and read a few traces yourself.
 
@@ -237,8 +233,6 @@ The third line is the lesson. "Wipe the operating system" means the same as "del
 - **Logging everything users type.** You create a new place from which private data can leak.
 
 ## Interview questions
-
-The video tells you that a short explanation of the three pillars is enough for an interview, but it asks no specific questions. Questions 1 to 6 come from the **video description**, and the answers are mine. Questions 7 and 8 are extra.
 
 **1. What is the difference between evaluating an agent and monitoring it?**
 Evaluation runs fixed test cases, usually before a release, where you already know the right result. Monitoring watches real users after the release, where you do not know the right answer in advance. Evals catch known problems. Monitoring finds new ones, which you then add to the evals.

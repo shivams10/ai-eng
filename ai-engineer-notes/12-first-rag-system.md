@@ -1,10 +1,8 @@
 # Lesson 12: Build your first RAG system
 
-> **Video:** [Ep 14 | Build Your First RAG SYSTEM! | Free AI Engineer Course | 8 Weeks](https://www.youtube.com/watch?v=cCAu3dFtoQ8) · 19:59 · **Code:** [week3/day13](https://github.com/perryvegehan/padho_with_pratyush_Ai_Enginner/tree/main/week3/day13)
-
 ## In one minute
 
-This lesson joins the last two. Lesson 10 had a working RAG with weak keyword retrieval, and lesson 11 gave you embeddings. Now retrieval works like this: turn every line of the knowledge base into a vector, turn the question into a vector, score the question against every line with cosine similarity, and pass the best line to the LLM as context. The question "How much vacation do I get?" now finds "24 days of paid leave", even though the word "vacation" appears nowhere. At the end he measures the memory used, to show why this simple version cannot grow to millions of lines, which leads to vector databases.
+This lesson joins the last two. Lesson 10 had a working RAG with weak keyword retrieval, and lesson 11 gave you embeddings. Now retrieval works like this: turn every line of the knowledge base into a vector, turn the question into a vector, score the question against every line with cosine similarity, and pass the best line to the LLM as context. The question "How much vacation do I get?" now finds "24 days of paid leave", even though the word "vacation" appears nowhere. At the end you calculate the memory used, to see why this simple version cannot grow to millions of lines. That leads to vector databases.
 
 ## What you will learn
 
@@ -16,7 +14,7 @@ This lesson joins the last two. Lesson 10 had a working RAG with weak keyword re
 
 ## What changes from lesson 10
 
-[[0:00]](https://www.youtube.com/watch?v=cCAu3dFtoQ8&t=0s) Only the R. The A and the G stay the same.
+Only the R. The A and the G stay the same.
 
 | | Lesson 10 | Lesson 12 |
 |---|---|---|
@@ -38,22 +36,22 @@ flowchart TD
 
 ## Setup: two models, two jobs
 
-[[1:17]](https://www.youtube.com/watch?v=cCAu3dFtoQ8&t=77s) Create a `day13` folder and a virtual environment, then install:
+Create a new project folder and a virtual environment, then install:
 
 ```bash
 uv add groq python-dotenv sentence-transformers numpy
 ```
 
-[[2:31]](https://www.youtube.com/watch?v=cCAu3dFtoQ8&t=151s) He warns about one thing early: **do not call both models `model`**. You now have two, and mixing them up is an easy bug (he hits this exact mistake later in the video).
+One warning early: **do not call both models `model`**. You now have two, and mixing them up is an easy bug.
 
 | Variable | Model | Job | Input → output |
 |---|---|---|---|
-| `model` | `all-MiniLM-L6-v2` | Embedding | text → 384 numbers |
-| `groqmodel` | an LLM on Groq | Generation | text → text |
+| `embedder` | `all-MiniLM-L6-v2` | Embedding | text → 384 numbers |
+| `LLM_MODEL` | an LLM on Groq | Generation | text → text |
 
 ## Step 1: the knowledge base
 
-[[3:21]](https://www.youtube.com/watch?v=cCAu3dFtoQ8&t=201s) A small office policy, as a list of strings:
+A small office policy, as a list of strings:
 
 - Employees receive 24 days of paid leave per year.
 - Employees work from the office on Tuesday, Wednesday and Thursday. Monday and Friday are optional work-from-home days.
@@ -65,28 +63,28 @@ There are no keywords to maintain any more. To add knowledge, you add a sentence
 
 ## Step 2: embed the documents
 
-[[3:52]](https://www.youtube.com/watch?v=cCAu3dFtoQ8&t=232s) `document_embeddings = model.encode(documents)` takes the whole list and returns one vector per item. The order is kept: vector 0 belongs to document 0, vector 1 to document 1, and so on. The code depends on this order, because a vector cannot be turned back into its sentence. The position is the only link between them.
+`document_vectors = embedder.encode(documents)` takes the whole list and returns one vector per item. The order is kept: vector 0 belongs to document 0, vector 1 to document 1, and so on. The code depends on this order, because a vector cannot be turned back into its sentence. The position is the only link between them.
 
-> **Correction:** He says there are six lines. The list in his code has **five** items. The office-days text is written on two lines, but there is no comma between the two strings, and Python joins such strings into one. The memory number he prints later confirms it (see below). A forgotten comma is a common silent bug in lists of strings, so check `len(documents)`.
+> **Watch out:** The list has **five** items, although the full example below seems to show six strings. In the code, the office-days text is written on two lines, but there is no comma between the two strings, and Python joins such strings into one. Here that is intended. When it is not, a forgotten comma is a common silent bug in lists of strings, so check `len(documents)`.
 
 ## Step 3: embed the question
 
-[[4:40]](https://www.youtube.com/watch?v=cCAu3dFtoQ8&t=280s) His question is "How much **vacation** do I get?". You read the policy and know the answer is 24 days, because paid leave is vacation. The keyword version from lesson 10 would fail, since "vacation" is not in the text.
+Take the question "How much **vacation** do I get?". You read the policy and know the answer is 24 days, because paid leave is vacation. The keyword version from lesson 10 would fail, since "vacation" is not in the text.
 
-[[5:38]](https://www.youtube.com/watch?v=cCAu3dFtoQ8&t=338s) `qembedding = model.encode(query)` uses the **same** embedding model. Now both sides are vectors and can be compared.
+`question_vector = embedder.encode(question)` uses the **same** embedding model. Now both sides are vectors and can be compared.
 
 ## Step 4: retrieve
 
-[[6:35]](https://www.youtube.com/watch?v=cCAu3dFtoQ8&t=395s) The function does four things:
+The function does four things:
 
 1. Loop over the document vectors.
 2. Score each one against the question with `cosine_similarity`.
 3. Save the score **together with the text** as a pair, like `(0.43, "Employees receive 24 days...")`.
-4. Sort with `reverse=True` (highest first) and return the first pair.
+4. Sort with `reverse=True` (highest first) and return the top of the list. The simplest version returns only the first pair.
 
 Why save the text along with the score? Because the LLM needs the text. A score of 0.43 alone does not tell you which line won.
 
-Here are the real scores for his question:
+Here are the real scores for the vacation question:
 
 | Score | Document |
 |---|---|
@@ -96,35 +94,33 @@ Here are the real scores for his question:
 | 0.178 | Employees can claim Rs 2000 per month for home internet. |
 | 0.176 | Employees work from the office on Tuesday, Wednesday and Thursday... |
 
-[[12:07]](https://www.youtube.com/watch?v=cCAu3dFtoQ8&t=727s) His screen shows the same 0.43. The number looks low, but it is clearly above the second place, and the order is what matters.
+The winning score of 0.43 looks low, but it is clearly above the second place, and the order is what matters.
 
-### The bugs he hits, and what they teach
+### Two easy bugs, and what they teach
 
-[[10:44]](https://www.youtube.com/watch?v=cCAu3dFtoQ8&t=644s)
+- **`for i, vector in document_vectors`** fails. Each item is an array of 384 numbers and Python tries to unpack it into 2 names. Use `enumerate(document_vectors)`, which gives you the position and the item.
+- **Saving the vector instead of the text.** Then the program returns numbers instead of a sentence. `documents[i]` is the text and `document_vectors[i]` is its vector.
 
-- **`for i, document in document_embeddings`** fails. Each item is an array of 384 numbers and Python tries to unpack it into 2 names. Use `enumerate(document_embeddings)`, which gives you the position and the item.
-- **Saving the vector instead of the text.** The first version printed numbers instead of a sentence. `documents[i]` is the text and `document_embeddings[i]` is its vector.
-
-> **Extra (not in the video):** Using `zip(document_embeddings, documents)` avoids both bugs, because it gives you each vector with its own text and there is no index to get wrong.
+Using `zip(document_vectors, documents)` avoids both bugs, because it gives you each vector with its own text and there is no index to get wrong.
 
 ## Step 5: ask the LLM
 
-[[12:53]](https://www.youtube.com/watch?v=cCAu3dFtoQ8&t=773s) `ask_llm` is copied from lesson 10 with one change: the context is now passed in as a parameter instead of being looked up inside. So the flow is:
+`ask_llm` works as in lesson 10, with one change: the context is now passed in as a parameter instead of being looked up inside. So the flow is:
 
 ```text
-query  --> qembedding --> retrieve --> score, context
-query + context --> ask_llm --> "You receive 24 days of paid leave."
+question --> question_vector --> retrieve --> score, context
+question + context --> ask_llm --> "You receive 24 days of paid leave."
 ```
 
-Pass the **text** of the query to the LLM, not its vector. The vector was only for searching.
+Pass the **text** of the question to the LLM, not its vector. The vector was only for searching.
 
-[[13:57]](https://www.youtube.com/watch?v=cCAu3dFtoQ8&t=837s) His summary: this *is* RAG. Retrieval takes the best data from the knowledge base, here with embeddings. The LLM reads it and answers. Adding a vector database later does not change the idea.
+This *is* RAG. Retrieval takes the best data from the knowledge base, here with embeddings. The LLM reads it and answers. Adding a vector database later does not change the idea.
 
 ## When nothing matches: use a threshold
 
-[[19:34]](https://www.youtube.com/watch?v=cCAu3dFtoQ8&t=1174s) Ask something useless and `retrieve` still returns a line, because *some* line always has the highest score. His suggestion is a **threshold**: a minimum score. Below it, treat the answer as "not in our knowledge base" and pass `None`.
+Ask something useless and `retrieve` still returns a line, because *some* line always has the highest score. The fix is a **threshold**: a minimum score. Below it, treat the answer as "not in our knowledge base" and pass `None`.
 
-> **Correction:** He suggests rejecting when the score is **negative**. That is too low to be useful. With this model, unrelated text usually scores slightly *above* zero. I ran "Who won the cricket world cup?" and the best line, about home internet, scored **+0.127**. A "negative only" rule would send it to the LLM. Use a positive number found by testing.
+> **Common misconception:** It is enough to reject **negative** scores. In fact, that limit is too low to be useful. With this model, unrelated text usually scores slightly *above* zero. For "Who won the cricket world cup?" the best line, about home internet, scores **+0.127**. A "negative only" rule would send it to the LLM. Use a positive number found by testing.
 
 How to find that number: write some questions that *have* an answer and some that do *not*, and look at the best score of each.
 
@@ -148,40 +144,35 @@ This small table teaches three things:
 
 ### Problem 1: memory
 
-[[15:11]](https://www.youtube.com/watch?v=cCAu3dFtoQ8&t=911s) He prints the size of `document_embeddings` with `sys.getsizeof` and gets **7808 bytes**, about 7.8 KB.
-
-Where does this come from?
+The five vectors take **7,680 bytes**, about 7.7 KB. Where does this come from?
 
 - Each number is a `float32`, which takes 4 bytes.
 - One vector: 384 × 4 = 1,536 bytes.
-- Five vectors: 5 × 1,536 = 7,680 bytes.
-- Plus 128 bytes that Python and NumPy use for the array object: **7,808**.
+- Five vectors: 5 × 1,536 = **7,680 bytes**.
 
-[[16:41]](https://www.youtube.com/watch?v=cCAu3dFtoQ8&t=1001s) Then he imagines the knowledge base growing and asks whether it still fits in a laptop with 8 GB of RAM (RAM is the computer's working memory).
+Now imagine the knowledge base growing. Does it still fit in a laptop with 8 GB of RAM? (RAM is the computer's working memory.) At 1,536 bytes per line:
 
-> **Correction:** There is a slip in his calculation. 7 KB × 100,000 is 7 × 10⁸ bytes, which is **700 MB**, not 70 MB. So every size after that in the video is ten times too small. The corrected table uses 1,536 bytes per line:
->
-> | Lines | In the video | Correct size |
-> |---|---|---|
-> | 6 lakh (600,000) | 70 MB | 0.92 GB |
-> | 60 lakh (6 million) | 700 MB | 9.2 GB |
-> | 6 crore (60 million) | 7 GB | 92 GB |
->
-> This makes his point stronger. An 8 GB laptop is already full at 6 million lines, not at 60 million.
+| Lines | Size of the vectors |
+|---|---|
+| 6 lakh (600,000) | 0.92 GB |
+| 60 lakh (6 million) | 9.2 GB |
+| 6 crore (60 million) | 92 GB |
 
-> **Extra (not in the video):** Use `document_embeddings.nbytes` to measure arrays. `sys.getsizeof` is not reliable for NumPy: if the array is a *view* (it borrows memory from another array), you see only about 128 bytes. That is what I got when I ran the same code.
+An 8 GB laptop is already full at 6 million lines.
+
+> **Going deeper:** Use `document_vectors.nbytes` to measure arrays. `sys.getsizeof` is not reliable for NumPy. It adds 128 bytes for the array object, so it can print 7,808 here. And if the array is a *view* (it borrows memory from another array), you see only about 128 bytes.
 
 ### Problem 2: search time
 
-[[18:32]](https://www.youtube.com/watch?v=cCAu3dFtoQ8&t=1112s) To find the best line, the code scores **every** line. This is **linear search**: twice the lines, twice the time. For 6 million lines you calculate 6 million scores for each question.
+To find the best line, the code scores **every** line. This is **linear search**: twice the lines, twice the time. For 6 million lines you calculate 6 million scores for each question.
 
-> **Correction:** He multiplies 6 million by the 10 seconds his program took and says each query would run for hours. Those 10 seconds were almost all *start-up*: loading the library and the model. Scoring one pair takes a few millionths of a second. I measured 1 million random vectors of size 384 on a laptop: about **2 seconds** with a Python loop like his, and about **0.05 seconds** as one NumPy operation (`document_vectors @ query_vector`). The growth is still linear, and it is still a problem with many users at once and large data. It is just not hours.
+> **Common misconception:** If the program takes 10 seconds for one question, 6 million lines will take hours. In fact, those 10 seconds are almost all *start-up*: loading the library and the model. Scoring one pair takes a few millionths of a second. Measured on a laptop with 1 million random vectors of size 384: about **2 seconds** with a Python loop, and about **0.05 seconds** as one NumPy operation (`document_vectors @ query_vector`). The growth is still linear, and it is still a problem with many users at once and large data. It is just not hours.
 
 A **vector database** handles both problems. It is a database made for vectors: it stores them outside your program and uses an index (a structure that lets you find near neighbours without checking everything). Qdrant, in the next lesson, is one of them.
 
 ## Full example
 
-His program, cleaned up, with top-k and a threshold added. Put `GROQ_API_KEY=...` in `.env`. To try only the retrieval part, leave the key out. The program then skips the LLM.
+The complete program, with top-k and a threshold. Put `GROQ_API_KEY=...` in `.env`. To try only the retrieval part, leave the key out. The program then skips the LLM.
 
 ```python
 import os
@@ -211,10 +202,8 @@ embedder = SentenceTransformer("all-MiniLM-L6-v2")
 document_vectors = embedder.encode(documents)
 print(f"{len(documents)} documents, {document_vectors.nbytes} bytes of vectors")
 
-
 def cosine_similarity(a, b):
     return np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b))
-
 
 # ---------- R: retrieval ----------
 def retrieve(question, top_k=TOP_K, min_score=MIN_SCORE):
@@ -225,7 +214,6 @@ def retrieve(question, top_k=TOP_K, min_score=MIN_SCORE):
     ]
     scored.sort(reverse=True)
     return [(score, text) for score, text in scored[:top_k] if score >= min_score]
-
 
 # ---------- A + G: put the context in the prompt and generate ----------
 def ask_llm(client, question, context):
@@ -242,7 +230,6 @@ def ask_llm(client, question, context):
         ],
     )
     return response.choices[0].message.content
-
 
 def main():
     api_key = os.getenv("GROQ_API_KEY")
@@ -264,7 +251,6 @@ def main():
         if client:
             context = "\n".join(text for _, text in results)
             print("A:", ask_llm(client, question, context))
-
 
 if __name__ == "__main__":
     main()
@@ -299,7 +285,7 @@ A: I don't know.
 
 Look at the second question. The top line was the wrong one, and the right line came second. With top-1 the LLM would never have seen it.
 
-> **Model note:** He uses `llama-3.3-70b-versatile`. [Groq's deprecations page](https://console.groq.com/docs/deprecations) gives it a shutdown date of 16 August 2026 and suggests `openai/gpt-oss-120b`, which is used here.
+> **Model note:** Many older tutorials use `llama-3.3-70b-versatile`. Groq retired it on 16 August 2026 for free and developer accounts ([deprecations page](https://console.groq.com/docs/deprecations)). These notes use `openai/gpt-oss-120b`, the replacement Groq suggests.
 
 ## Common mistakes
 
@@ -312,8 +298,6 @@ Look at the second question. The top line was the wrong one, and the right line 
 - **Judging RAG only by the final answer.** Print the retrieved lines and scores while you build. Most problems are visible there.
 
 ## Interview questions
-
-He does not list interview questions in this video. These follow from what it teaches.
 
 **1. Walk me through a basic RAG pipeline.**
 First embed all documents and keep the vectors with their text. For each question, embed it with the same model, score it against the document vectors, and take the top few. Put their text in the prompt and ask the LLM to answer only from it. The first part runs once, and the second part runs for every question.

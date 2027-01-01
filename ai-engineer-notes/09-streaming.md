@@ -1,7 +1,5 @@
 # Lesson 9: Streaming LLM responses
 
-> **Video:** [Ep 10: Streaming (Like ChatGPT) | Free AI Engineer Course | 8 Weeks](https://www.youtube.com/watch?v=U9za_updCsw) · 18:36 · **Code:** [week2/day9](https://github.com/perryvegehan/padho_with_pratyush_Ai_Enginner/tree/main/week2/day9)
-
 ## In one minute
 
 **Streaming** means the LLM sends its answer in small pieces while it is still writing, so you don't wait for the full answer. This is why ChatGPT seems to type. The total time stays about the same, but the app *feels* faster, because people judge speed by when the first thing appears. In code, you add `stream=True` and loop over the pieces, which are called chunks. Use it when a person reads the output. Don't use it when other code needs the complete output, such as JSON.
@@ -12,23 +10,21 @@
 - Why it feels faster without being faster
 - When to use it and when not to
 - The code change, and what `delta`, `end=""` and `flush=True` mean
-- Extra: a small streaming chatbot with memory, first-token time and token counts
+- How to build a small streaming chatbot with memory, first-token time and token counts
 
-## What streaming is [[2:01]](https://www.youtube.com/watch?v=U9za_updCsw&t=121s)
-
+## What streaming is
 Ask ChatGPT to "explain the internet". The answer does not appear all at once. It grows on the screen, piece by piece. Very short answers arrive so quickly that you don't notice, but with 50 lines of code it is easy to see.
 
-His comparisons [[3:01]](https://www.youtube.com/watch?v=U9za_updCsw&t=181s):
+Two comparisons:
 
-- **Netflix and YouTube.** When you press play, the full 3-hour film or 1 GB video is not sent first. Your device gets a small part, plays it, and receives the next part in the meantime.
+- **Watching a film on Netflix.** When you press play, the full 3-hour film or 1 GB video is not sent first. Your device gets a small part, plays it, and receives the next part in the meantime.
 - **Playing catch with 10 balls.** You throw them one at a time. Nobody can catch ten balls thrown together.
 
-Each small part is a **chunk**, which simply means "piece" [[6:04]](https://www.youtube.com/watch?v=U9za_updCsw&t=364s).
+Each small part is a **chunk**, which simply means "piece".
 
-> **Correction:** He describes a chunk as roughly one line, or a few lines. LLM chunks are usually much smaller, often one token or a few characters. Groq's documentation calls them "deltas", meaning only the new part since the last piece ([Groq text chat docs](https://console.groq.com/docs/text-chat)). Don't rely on any chunk size in your code: a chunk can end in the middle of a word.
+> **Common misconception:** A chunk is about one line of text. In fact, LLM chunks are usually much smaller, often one token or a few characters. Groq's documentation calls them "deltas", meaning only the new part since the last piece ([Groq text chat docs](https://console.groq.com/docs/text-chat)). Don't rely on any chunk size in your code: a chunk can end in the middle of a word.
 
-## The `stream` setting [[5:03]](https://www.youtube.com/watch?v=U9za_updCsw&t=303s)
-
+## The `stream` setting
 | | `stream=False` (default) | `stream=True` |
 |---|---|---|
 | What the API does | Writes the full answer, then sends it once | Sends each piece as soon as it is ready |
@@ -36,8 +32,7 @@ Each small part is a **chunk**, which simply means "piece" [[6:04]](https://www.
 | What the user sees | Nothing, then everything | Text appearing straight away |
 | Total time | About the same | About the same |
 
-## Why use it: the restaurant example [[7:04]](https://www.youtube.com/watch?v=U9za_updCsw&t=424s)
-
+## Why use it: the restaurant example
 You order three dishes. The kitchen works on all of them at the same time:
 
 | Dish | Ready after |
@@ -52,7 +47,7 @@ You order three dishes. The kitchen works on all of them at the same time:
 
 The kitchen was equally fast both times. Only the wait for the **first** item changed, from 30 minutes to 10.
 
-His main point: people rate a service by when the first item arrives, not the last [[9:04]](https://www.youtube.com/watch?v=U9za_updCsw&t=544s).
+People rate a service by when the first item arrives, not the last.
 
 ```text
 No streaming:  [......... waiting .........][full answer]
@@ -60,16 +55,16 @@ Streaming:     [wait][text text text text text text text]
                      ^ the user starts reading here
 ```
 
-The same idea with an LLM [[10:05]](https://www.youtube.com/watch?v=U9za_updCsw&t=605s): suppose 1,000 lines of code take 5 minutes to generate. Without streaming you look at an empty screen for 5 minutes. With streaming, one line is ready about every 0.3 seconds (300 seconds / 1,000 lines), so you start reading immediately. It still finishes after 5 minutes. (He says 10 seconds per line as a quick example, but 1,000 lines at that speed would take almost 3 hours.)
+The same idea with an LLM: suppose 1,000 lines of code take 5 minutes to generate. Without streaming you look at an empty screen for 5 minutes. With streaming, one line is ready about every 0.3 seconds (300 seconds / 1,000 lines), so you start reading immediately. It still finishes after 5 minutes.
 
-> **Extra (not in the video):** There are names for these two times.
-> - **Latency** is the total waiting time for the full answer.
-> - **TTFT (time to first token)** is the time until the first piece of text appears. Streaming improves what the user feels by showing the text at TTFT.
->
-> Usability research gives useful limits: about 1 second keeps a person's flow of thought, and about 10 seconds is the limit for keeping their attention ([Nielsen Norman Group](https://www.nngroup.com/articles/response-times-3-important-limits/)).
+There are names for these two times:
 
-## When to use it, and when not [[11:06]](https://www.youtube.com/watch?v=U9za_updCsw&t=666s)
+- **Latency** is the total waiting time for the full answer.
+- **TTFT (time to first token)** is the time until the first piece of text appears. Streaming improves what the user feels by showing the text at TTFT.
 
+Usability research gives useful limits: about 1 second keeps a person's flow of thought, and about 10 seconds is the limit for keeping their attention ([Nielsen Norman Group](https://www.nngroup.com/articles/response-times-3-important-limits/)).
+
+## When to use it, and when not
 If streaming is so good, why is it off by default? Because the reader is not always a person.
 
 | Who reads the output? | Stream? | Examples |
@@ -77,22 +72,21 @@ If streaming is so good, why is it off by default? Because the reader is not alw
 | A person, live | Yes | Chatbot, writing assistant, code assistant |
 | Another piece of code | No | JSON for a resume parser, a label for a router |
 
-### Why JSON and streaming don't mix [[12:07]](https://www.youtube.com/watch?v=U9za_updCsw&t=727s)
-
+### Why JSON and streaming don't mix
 Say the full answer is:
 
 ```json
-{"name": "Pratyush", "email": "abc@mail.com"}
+{"name": "Kabir", "email": "abc@mail.com"}
 ```
 
-With streaming, the first piece might be `{"name": "Pratyush",`. The bracket is not closed, so this is not valid JSON, and the code that tries to read it fails.
+With streaming, the first piece might be `{"name": "Kabir",`. The bracket is not closed, so this is not valid JSON, and the code that tries to read it fails.
 
 You can see this without an API key:
 
 ```python
 import json
 
-chunks = ['{"name": "Pra', 'tyush", "email"', ': "abc@mail.com"}']
+chunks = ['{"name": "Ka', 'bir", "email"', ': "abc@mail.com"}']
 
 for chunk in chunks:
     try:
@@ -106,19 +100,18 @@ print("joined:", json.loads("".join(chunks)))
 Real output:
 
 ```text
-broken JSON: {"name": "Pra
-broken JSON: tyush", "email"
+broken JSON: {"name": "Ka
+broken JSON: bir", "email"
 broken JSON: : "abc@mail.com"}
-joined: {'name': 'Pratyush', 'email': 'abc@mail.com'}
+joined: {'name': 'Kabir', 'email': 'abc@mail.com'}
 ```
 
-> **Correction:** He says to never ever use streaming when code reads the output. As a beginner's rule this is good. The precise version: each *chunk* is not valid JSON, but the *joined text* is the same as without streaming. So code can read a streamed answer if it collects all the chunks first, and the example above does this. There is normally no benefit, so keep streaming off. Also, Groq does not support streaming together with its Structured Outputs feature ([Groq docs](https://console.groq.com/docs/structured-outputs)).
+The rule for beginners is simple: don't stream when code reads the output. The precise version: each *chunk* is not valid JSON, but the *joined text* is the same as without streaming. So code can read a streamed answer if it collects all the chunks first, and the example above does this. There is normally no benefit, so keep streaming off. Also, Groq does not support streaming together with its Structured Outputs feature ([Groq docs](https://console.groq.com/docs/structured-outputs)).
 
-> **Correction:** At [[13:08]](https://www.youtube.com/watch?v=U9za_updCsw&t=788s) he says user experience is all there is to it, with no other technical reason. It is the main reason, but there are others. For long answers, a connection that stays silent for minutes can be cut off, and streaming keeps it active. Anthropic's SDK requires streaming for very long outputs for this reason ([Anthropic streaming docs](https://platform.claude.com/docs/en/build-with-claude/streaming)). Streaming also lets a user press Stop on a wrong answer, and lets a voice bot start speaking the first sentence early.
+> **Common misconception:** User experience is the only reason to stream. In fact, it is the main reason, but there are others. For long answers, a connection that stays silent for minutes can be cut off, and streaming keeps it active. Anthropic's SDK requires streaming for very long outputs for this reason ([Anthropic streaming docs](https://platform.claude.com/docs/en/build-with-claude/streaming)). Streaming also lets a user press Stop on a wrong answer, and lets a voice bot start speaking the first sentence early.
 
-## The code [[14:08]](https://www.youtube.com/watch?v=U9za_updCsw&t=848s)
-
-He starts from the first-lesson program with the prompt "Explain how internet works", because a long answer makes the effect visible. He uses `llama-3.3-70b-versatile`.
+## The code
+Start from the program in [Lesson 2](02-first-llm-call.md) and use the prompt "Explain how internet works", because a long answer makes the effect visible.
 
 ### Without streaming
 
@@ -130,8 +123,7 @@ response = client.chat.completions.create(model=model, messages=messages)
 print(response.choices[0].message.content)
 ```
 
-### With streaming [[15:08]](https://www.youtube.com/watch?v=U9za_updCsw&t=908s)
-
+### With streaming
 ```python
 stream = client.chat.completions.create(model=model, messages=messages, stream=True)
 
@@ -141,7 +133,7 @@ for chunk in stream:
         print(content, end="", flush=True)
 ```
 
-Each change explained [[16:08]](https://www.youtube.com/watch?v=U9za_updCsw&t=968s):
+Each change explained:
 
 | Code | Meaning |
 |---|---|
@@ -152,15 +144,15 @@ Each change explained [[16:08]](https://www.youtube.com/watch?v=U9za_updCsw&t=96
 | `end=""` | `print` normally adds a new line each time. This joins the pieces into normal text |
 | `flush=True` | Show it on the screen now. Python may otherwise hold output back and show it in bigger blocks |
 
-He then points out that neither the model nor the prompt changed [[17:08]](https://www.youtube.com/watch?v=U9za_updCsw&t=1028s). Only the way of sending the answer changed, and the app feels much faster.
+Neither the model nor the prompt changed. Only the way of sending the answer changed, and the app feels much faster.
 
-> **Extra (not in the video):** The current model in these notes, `openai/gpt-oss-120b`, is a **reasoning model**: it thinks before it answers. During that time, chunks arrive with the thinking in `delta.reasoning` and nothing in `delta.content`. So a short pause before the first visible word is normal. `reasoning_effort="low"` makes it shorter.
+> **Going deeper:** The model in these notes, `openai/gpt-oss-120b`, is a **reasoning model**: it thinks before it answers. During that time, chunks arrive with the thinking in `delta.reasoning` and nothing in `delta.content`. So a short pause before the first visible word is normal. `reasoning_effort="low"` makes it shorter.
 
-## Full example: a streaming chatbot (extra)
+## Full example: a streaming chatbot
 
-The video stops at the loop above. Its description also promises a chatbot with memory, TTFT and token counts, which he doesn't build in this recording. This version puts them together.
+This chatbot builds on the loop above. It also remembers the conversation, and it measures TTFT and counts tokens.
 
-> **Model note:** Groq switched off his `llama-3.3-70b-versatile` for normal accounts on 16 August 2026 and recommends `openai/gpt-oss-120b` ([Groq deprecations](https://console.groq.com/docs/deprecations)), so the code uses that.
+> **Model note:** Many older tutorials use `llama-3.3-70b-versatile`. Groq retired it on 16 August 2026 for free and developer accounts and recommends `openai/gpt-oss-120b` ([Groq deprecations](https://console.groq.com/docs/deprecations)), so these notes use that.
 
 ```python
 import os
@@ -170,7 +162,6 @@ from dotenv import load_dotenv
 from groq import Groq
 
 MODEL = "openai/gpt-oss-120b"
-
 
 def stream_reply(client, messages):
     """Print the answer live. Return the full text and some numbers."""
@@ -205,7 +196,6 @@ def stream_reply(client, messages):
         "tokens": usage.total_tokens if usage else None,
     }
 
-
 def chat(client):
     messages = [{"role": "system", "content": "You are a friendly tutor. Be brief."}]
     print("Type 'exit' to stop.")
@@ -223,7 +213,6 @@ def chat(client):
         ttft = f"{stats['ttft']:.2f}s" if stats["ttft"] is not None else "no text"
         print(f"[first text: {ttft} | total: {stats['total']:.2f}s "
               f"| tokens: {stats['tokens']}]")
-
 
 if __name__ == "__main__":
     load_dotenv()
@@ -257,12 +246,10 @@ This small simulation makes a fake "model" that needs 0.1 seconds per word:
 ```python
 import time
 
-
 def fake_model(words, delay=0.1):
     for word in words:
         time.sleep(delay)
         yield word + " "
-
 
 words = "Streaming does not make the model faster it only feels faster".split()
 
@@ -298,26 +285,26 @@ The finishing time is the same. The first text comes about 11 times sooner.
 - **Saying that streaming makes the model faster.** It improves the time to first text, not the total time.
 - **Ignoring errors in the middle.** The connection can fail after half an answer is on the screen. Catch the error and tell the user that the answer is incomplete.
 
-> **Extra (not in the video):** It is harder to check streamed text for harmful content, because the user sees the beginning before the whole answer exists. OpenAI's guide warns about this for production apps ([OpenAI streaming guide](https://developers.openai.com/api/docs/guides/streaming-responses)). If every answer must be checked first, don't stream it.
+> **Going deeper:** It is harder to check streamed text for harmful content, because the user sees the beginning before the whole answer exists. OpenAI's guide warns about this for production apps ([OpenAI streaming guide](https://developers.openai.com/api/docs/guides/streaming-responses)). If every answer must be checked first, don't stream it.
 
 ## Interview questions
 
-**1. What is streaming, and why do AI apps use it?** (from the video)
+**1. What is streaming, and why do AI apps use it?**
 The model's answer is sent in small chunks while it is being generated. People judge speed by when the first thing appears, so the app feels faster even though the total time is about the same.
 
-**2. When should you not use streaming?** (from the video)
+**2. When should you not use streaming?**
 When the reader is code and not a person, for example when the output is JSON for another function. A part of a JSON object is not valid JSON, so the reader fails. Background jobs, which nobody watches, don't need it either.
 
-**3. Why is `stream` false by default?** (from the video)
+**3. Why is `stream` false by default?**
 Many LLM calls feed other code, which needs the complete answer. One full response is also simpler to handle. You turn streaming on when a person is watching.
 
-**4. What is TTFT?** (from the description)
+**4. What is TTFT?**
 Time to first token: the time from sending the request until the first piece of the answer arrives. It is the main number behind how fast a chat app feels. Long prompts and long thinking increase it, and streaming lets the user benefit from a low one.
 
-**5. What is the difference between `message` and `delta`?** (extra)
+**5. What is the difference between `message` and `delta`?**
 A normal response has `message`, which holds the complete answer. A streamed chunk has `delta`, which holds only the newly generated part. To get the full answer, you join all the deltas in order.
 
-**6. How do you track token usage when streaming?** (extra)
+**6. How do you track token usage when streaming?**
 Usage is known only at the end, so it comes in the final chunk. In Groq's Python SDK, read `chunk.x_groq.usage`. Other providers have their own way, so check their docs.
 
 ## Quick revision

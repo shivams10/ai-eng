@@ -1,7 +1,5 @@
 # Lesson 17: Why LLMs Fail at Basic Maths
 
-> **Video:** [Why Can't LLMs Do Basic MATHS!](https://www.youtube.com/watch?v=2CJAXE2JrsI) · 21:27 · **Code:** none (concept lesson; the small scripts below are mine)
-
 ## In one minute
 
 An LLM can write essays and code, yet it can get a plain multiplication wrong. The reason is what it is: a **text predictor**, not a calculator. It remembers very common sums such as 2 + 2, but for uncommon ones it produces something that *looks* close. Breaking the problem into steps (**chain of thought**) helps a lot, but every step is still a prediction, and in maths one wrong digit ruins everything. So ChatGPT hands the sum to a real tool, Python. That is the reason AI **agents** need tools, which is the next lesson.
@@ -17,28 +15,22 @@ An LLM can write essays and code, yet it can get a plain multiplication wrong. T
 
 ## The puzzle
 
-[[0:00]](https://www.youtube.com/watch?v=2CJAXE2JrsI&t=0s)
+Try this with a chatbot that can run code, such as ChatGPT:
 
-He shows screenshots of a ChatGPT chat. (The exact numbers are only on screen, so they are not repeated here.)
-
-1. He asks for a multiplication of numbers with 8 to 10 digits. ChatGPT gets it right, but it quietly **runs Python code** to do so.
-2. He asks again and says: do not use Python, do it yourself. The answers are wrong, and by a lot. They stay wrong until he allows Python again.
+1. Ask it to multiply two numbers with 8 to 10 digits. It gets the answer right, but it quietly **runs Python code** to do so.
+2. Ask again and add: do not use Python, do it yourself. Now the answers tend to be wrong, sometimes by a lot, until you allow Python again.
 
 So here is the question: if AI has read nearly every book and knows every formula, why can it not do a sum that a schoolchild can do on paper?
 
-He says this is a real interview question. Many candidates can recite a definition of LangGraph but cannot answer this. His advice: do not chase buzzwords; look at simple things and ask why they happen.
+This is a good interview question, because someone can recite a definition of LangGraph and still not be able to answer it. It pays to look at simple things and ask why they happen.
 
 ## How people multiply: two ways
 
 ### Way 1: Recall a pattern
 
-[[3:00]](https://www.youtube.com/watch?v=2CJAXE2JrsI&t=180s)
-
 What is 394 × 10? You write 3940 without thinking. You do not calculate. Years of practice taught you the pattern "times 10 means add a zero". The same goes for "anything times 0 is 0".
 
 ### Way 2: No pattern, so guess cleverly
-
-[[4:00]](https://www.youtube.com/watch?v=2CJAXE2JrsI&t=240s)
 
 Now, what is 394 × 11? You have not memorised it. Imagine someone threatens you and demands an answer this second, so you cannot work it out properly. What would you do?
 
@@ -55,8 +47,6 @@ Close, sensible, and wrong. That is exactly what an LLM's wrong sum looks like.
 
 ## How early LLMs did maths
 
-[[9:03]](https://www.youtube.com/watch?v=2CJAXE2JrsI&t=543s)
-
 An LLM has seen a huge amount of text, including sums.
 
 - **2 + 2** and **10 × 2** appear in it countless times, so the answer comes out correctly, like your 394 × 10.
@@ -64,11 +54,9 @@ An LLM has seen a huge amount of text, including sums.
 
 And it does not warn you. It gives the guess in the same confident tone as a fact.
 
-> **Correction:** He says no LLM will ever say it does not know something ([[10:05]](https://www.youtube.com/watch?v=2CJAXE2JrsI&t=605s)). That is too strong. Models lean towards guessing because common training and tests reward a lucky guess more than "I don't know". But they can decline, and newer ones do it much more. On one factual test reported by OpenAI, gpt-5-thinking-mini declined to answer 52% of the time, against 1% for the older o4-mini. The practical warning still holds: a confident tone is not evidence. ([OpenAI: Why language models hallucinate](https://openai.com/index/why-language-models-hallucinate/))
+> **Common misconception:** an LLM will never say that it does not know something. In fact, models lean towards guessing because common training and tests reward a lucky guess more than "I don't know". But they can decline to answer, and newer ones do it much more. On one factual test reported by OpenAI, gpt-5-thinking-mini declined to answer 52% of the time, against 1% for the older o4-mini. The practical warning still holds: a confident tone is not evidence. ([OpenAI: Why language models hallucinate](https://openai.com/index/why-language-models-hallucinate/))
 
 ## Chain of thought: break it into easy pieces
-
-[[11:05]](https://www.youtube.com/watch?v=2CJAXE2JrsI&t=665s)
 
 Researchers then found something that helps: **chain of thought (CoT)**. Instead of jumping to the answer, the model breaks a problem it does not know into smaller ones that it does know.
 
@@ -90,9 +78,7 @@ The hard multiplication became two easy ones and an addition. 3940 + 394 is not 
 
 Keep splitting until every piece is something you simply know. It is how you solve it on paper, and like the shortcuts taught in Vedic maths.
 
-> **Correction (small slip):** As an example of an easy pattern he says 10 + 0 gives 0, and that adding zero to anything gives zero ([[13:07]](https://www.youtube.com/watch?v=2CJAXE2JrsI&t=787s)). Adding zero leaves the number **unchanged**: 10 + 0 = 10. It is *multiplying* by zero that gives zero.
-
-> **Correction:** He describes this breaking-down as happening through the model's 28 to 30 layers until a known pattern appears. Two different things are being mixed.
+> **Common misconception:** the breaking-down happens inside the model, going through its layers (28 or 30 of them, say) until a known pattern appears. This mixes up two different things.
 > - **Layers** are the fixed stages inside the network. Every token passes through all of them once. The number depends on the model, and it does not keep looping until it is satisfied.
 > - **Chain of thought** is **written out as extra tokens**: "394 × 10 = 3940", then the next line. Each written line becomes input for the next one, like rough work on paper.
 >
@@ -100,33 +86,27 @@ Keep splitting until every piece is something you simply know. It is how you sol
 
 ### Reasoning models
 
-[[17:09]](https://www.youtube.com/watch?v=2CJAXE2JrsI&t=1029s)
-
 A **reasoning model** is one that does this by itself: it takes a big problem and keeps breaking it down before it answers. You have seen this as "Thinking..." in Claude or ChatGPT.
 
-> **Extra (not in the video):** in the original research, people triggered chain of thought by putting worked examples in the prompt. Reasoning models are *trained* to do it without being asked. On Groq, `openai/gpt-oss-120b` is one, and you can set `reasoning_effort` to `low`, `medium` or `high`. More effort means more tokens, more time and more cost.
+> **Going deeper:** in the original research, people triggered chain of thought by putting worked examples in the prompt. Reasoning models are *trained* to do it without being asked. On Groq, `openai/gpt-oss-120b` is one, and you can set `reasoning_effort` to `low`, `medium` or `high`. More effort means more tokens, more time and more cost.
 >
 > How much does it help? A researcher at the University of Waterloo tested multiplication in 2024. GPT-4o was under 30% accurate beyond 4-digit × 4-digit problems. The reasoning model o1 got about half of the 9-digit × 9-digit problems right. Much better, and still useless for a bank. ([TechCrunch](https://techcrunch.com/2024/10/02/why-is-chatgpt-so-bad-at-math)) These are old models; newer ones do better, but the principle has not changed.
 
 ## What an LLM really is
 
-[[14:07]](https://www.youtube.com/watch?v=2CJAXE2JrsI&t=847s)
-
 People imagine a calculator sitting inside ChatGPT. There is none in the model. An LLM is like the auto-complete on your phone, made enormously bigger: it predicts what text comes next.
 
 ### The little girl analogy
-
-[[15:08]](https://www.youtube.com/watch?v=2CJAXE2JrsI&t=908s)
 
 A four-year-old hears "Sunday, Monday, Tuesday" every day for a year. A visitor says, "Sunday, Monday..." and she replies, "Tuesday!"
 
 Does she know what a week is? No. She completes the pattern she has heard. She is a *small* language model, trained on very little data. Now imagine her listening for ten million years to everything in the world. She becomes a *large* language model. She will also say "to multiply by 10, add a zero", and she learned it the same way.
 
-> **Extra (not in the video): what researchers saw inside a model.** He says nobody can look inside to see how the model gets its answer ([[20:13]](https://www.youtube.com/watch?v=2CJAXE2JrsI&t=1213s)). We still cannot see everything, but this is now partly possible. Anthropic traced how one Claude model computes 36 + 59. Two paths run at the same time: one estimates the **rough size** ("about 92"), and another works out the **exact last digit** (6 + 9 ends in 5). Together they give 95.
+> **Going deeper: what researchers saw inside a model.** It is often said that nobody can look inside a model to see how it gets its answer. We still cannot see everything, but this is now partly possible. Anthropic traced how one Claude model computes 36 + 59. Two paths run at the same time: one estimates the **rough size** ("about 92"), and another works out the **exact last digit** (6 + 9 ends in 5). Together they give 95.
 >
-> That is very close to his own trick of "about 4000, and it ends in 4". Even better: asked how it did it, the model described the school method with a carry, which is **not** what it had done inside. So a model's explanation of its own working may not be true. ([On the Biology of a Large Language Model](https://transformer-circuits.pub/2025/attribution-graphs/biology.html))
+> That is very close to the trick used above for 394 × 11: "about 4000, and it ends in 4". Even better: asked how it did it, the model described the school method with a carry, which is **not** what it had done inside. So a model's explanation of its own working may not be true. ([On the Biology of a Large Language Model](https://transformer-circuits.pub/2025/attribution-graphs/biology.html))
 
-## Extra (not in the video): two more reasons
+## Two more reasons
 
 **1. The model does not see digits.** Text is cut into tokens (Lesson 4), and long numbers are cut in groups. Real output from OpenAI's `o200k_base` tokenizer:
 
@@ -142,8 +122,6 @@ Look at 51 and 4 at the end. The groups do not line up by units, tens and hundre
 
 ## Why "almost right" is useless in maths
 
-[[18:10]](https://www.youtube.com/watch?v=2CJAXE2JrsI&t=1090s)
-
 If a poem has "todey" instead of "today", you still understand it. Maths has no "nearly".
 
 | Correct | LLM says | Digits wrong | Error |
@@ -155,7 +133,7 @@ If that is money in a company's accounts, one digit causes damage in everything 
 
 ### Small errors add up
 
-He says that even a 0.1% chance of error in the steps can spoil the whole result. Here is the arithmetic (my numbers). If each step is right 99.9% of the time and **all** of them must be right, multiply 0.999 by itself once for every step:
+Even a 0.1% chance of error in each step can spoil the whole result. Here is the arithmetic. If each step is right 99.9% of the time and **all** of them must be right, multiply 0.999 by itself once for every step:
 
 | Steps | Each step 99.9% right | Each step 99% right |
 |---|---|---|
@@ -168,8 +146,6 @@ Long problems fail even when every single step is very reliable. Chain of though
 
 ## The solution: give it a calculator
 
-[[19:12]](https://www.youtube.com/watch?v=2CJAXE2JrsI&t=1152s)
-
 A calculator does not predict. It follows fixed rules in a circuit, where a signal is either on or off, so the same sum always gives the same right answer. So let each one do what it is good at:
 
 ```mermaid
@@ -180,11 +156,11 @@ flowchart LR
     L --> A[Answer: 4334]
 ```
 
-This is what ChatGPT did in the first screenshot. It knows it has a tool, recognises that the question is a calculation, and passes it on.
+This is what ChatGPT does in the first case at the top of this lesson. It knows it has a tool, recognises that the question is a calculation, and passes it on.
 
-An LLM that can use tools or APIs is, in his simple definition, an **AI agent**. So this lesson answers the question behind the next one: *why does a clever AI need tools at all?* Because prediction is the wrong method when the answer must be exact.
+An LLM that can use tools or APIs is, in the simplest definition, an **AI agent**. So this lesson answers the question behind the next one: *why does a clever AI need tools at all?* Because prediction is the wrong method when the answer must be exact.
 
-> **Extra (not in the video): a tool does not remove every error.** The calculator is right, but the LLM still chooses **what to type into it**. If it misreads the question and sends 394 × 12, you get a perfect answer to the wrong sum. Computers have small surprises too: in Python, `0.1 + 0.2` gives `0.30000000000000004`, because of how decimals are stored. For money, use whole paise or the `decimal` module.
+> **Going deeper: a tool does not remove every error.** The calculator is right, but the LLM still chooses **what to type into it**. If it misreads the question and sends 394 × 12, you get a perfect answer to the wrong sum. Computers have small surprises too: in Python, `0.1 + 0.2` gives `0.30000000000000004`, because of how decimals are stored. For money, use whole paise or the `decimal` module.
 
 ## Full example
 
@@ -269,7 +245,7 @@ for size in (2, 4, 8):                               # number of digits
     print(f"--> {size}-digit numbers: {correct}/3 correct\n")
 ```
 
-Sample output (an illustration of the format only; I tested the program with a fake model and did not call Groq, so I cannot tell you how many it gets right):
+Sample output (an illustration of the format only: the program was tested with a fake model and not run against the live API, so this does not show how many a real model gets right):
 
 ```text
 27 x 82 = 2214   model said 2214   ok
@@ -288,8 +264,6 @@ What to look for: whether accuracy drops as the numbers grow, and whether wrong 
 
 ## Interview questions
 
-**From the video**
-
 **1. Why can't an LLM do maths reliably by itself?**
 It predicts the next token from patterns; it does not run an algorithm. Common sums appear often in its training text, so they come out right. Rare ones are approximated, and maths needs every digit to be exact.
 
@@ -304,8 +278,6 @@ Every step is still a prediction with a small chance of error, and the chances b
 
 **5. Why does an AI agent need tools?**
 Some jobs need exact results, current data or real actions, which text prediction cannot provide. Tools supply those, and the LLM decides when and how to use them.
-
-**Mine**
 
 **6. How does tokenization make arithmetic harder?**
 Numbers are split into groups of up to three digits, often not aligned with place value. The model sees 433 and 4 rather than four separate digits, so lining up columns and carries is harder.

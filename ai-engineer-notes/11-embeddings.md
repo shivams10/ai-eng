@@ -1,7 +1,5 @@
 # Lesson 11: Embeddings without the maths
 
-> **Video:** [Ep 13. Embeddings Without MATH | Free AI Engineer Course | 8 Weeks](https://www.youtube.com/watch?v=fqf4pdGCev0) · 26:21 · **Code:** [week3/day12](https://github.com/perryvegehan/padho_with_pratyush_Ai_Enginner/tree/main/week3/day12)
-
 ## In one minute
 
 A computer can compare numbers, but it does not understand that "traffic jam" and "how much traffic" are about the same thing. An **embedding** turns a piece of text into a list of numbers that describes its meaning, so texts with similar meaning get similar numbers. You then compare two lists with **cosine similarity**, a score that is close to 1 when the meanings are close. In the code you use a small free model, `all-MiniLM-L6-v2`, which turns any sentence into 384 numbers. This replaces the weak keyword matching of lesson 10 with search by meaning.
@@ -17,24 +15,24 @@ A computer can compare numbers, but it does not understand that "traffic jam" an
 
 ## The problem: humans match meaning, computers match letters
 
-[[0:00]](https://www.youtube.com/watch?v=fqf4pdGCev0&t=0s) In lesson 10, retrieval broke when a word was spelled wrong or replaced by a synonym, because it was looking for the exact word.
+In lesson 10, retrieval broke when a word was spelled wrong or replaced by a synonym, because it was looking for the exact word.
 
-[[1:38]](https://www.youtube.com/watch?v=fqf4pdGCev0&t=98s) His example:
+Example:
 
 - Someone tells you: "There is a **jam** on Borne Road."
 - Later someone asks you: "How much **traffic** is there on Borne Road?"
 
 Ignore the road name and the two sentences share no important word. You still answer instantly: "A lot, don't go there." You know a jam on a road means traffic.
 
-Another example of his: in villages in Bihar, people say they are going to the *maidan* (field) when they mean going to the toilet. The words are different, but everyone there knows the meaning. Humans learn this by hearing language all their life.
+Another example: in villages in Bihar, people say they are going to the *maidan* (field) when they mean going to the toilet. The words are different, but everyone there knows the meaning. Humans learn this by hearing language all their life.
 
-[[4:00]](https://www.youtube.com/watch?v=fqf4pdGCev0&t=240s) A computer given a 1,000-page PDF finds the word "cat" immediately. Ask it for words *similar to* cat, and plain search cannot tell you that "animal" is related.
+A computer given a 1,000-page PDF finds the word "cat" immediately. Ask it for words *similar to* cat, and plain search cannot tell you that "animal" is related.
 
 But computers are very good at one thing: **numbers**. So the idea is to turn meaning into numbers.
 
 ## Building an embedding by hand: cake, apple, Kurkure
 
-[[5:06]](https://www.youtube.com/watch?v=fqf4pdGCev0&t=306s) This is the heart of the lesson. Take some foods and give each one two scores from 0 to 10:
+This is the heart of the lesson. Take some foods and give each one two scores from 0 to 10:
 
 1. How **sweet** is it?
 2. How **crunchy** is it?
@@ -57,7 +55,7 @@ The number of values in the vector is its **dimension**. Here it is 2.
 
 ### Comparing them
 
-[[8:07]](https://www.youtube.com/watch?v=fqf4pdGCev0&t=487s) To see how different two foods are, subtract feature by feature, ignore the minus sign, and add up:
+To see how different two foods are, subtract feature by feature, ignore the minus sign, and add up:
 
 | Pair | Sweet difference | Crunchy difference | Total (out of 20) |
 |---|---|---|---|
@@ -79,23 +77,23 @@ crunchy
      0                   10   sweet
 ```
 
-Close on the map means close in meaning. The video's description calls this "GPS coordinates for meaning".
+Close on the map means close in meaning. You can think of an embedding as GPS coordinates for meaning.
 
 ## From 2 features to hundreds
 
-[[12:11]](https://www.youtube.com/watch?v=fqf4pdGCev0&t=731s) Two features are enough for snacks and useless for anything else. How sweet is Pratyush? How crunchy is he? It makes no sense. To describe people you need height, weight and age. To describe laptops you need RAM. The more features, the more kinds of things you can describe and the finer the difference you can see.
+Two features are enough for snacks and useless for anything else. How sweet is your neighbour? How crunchy? It makes no sense. To describe people you need height, weight and age. To describe laptops you need RAM. The more features, the more kinds of things you can describe and the finer the difference you can see.
 
 So real embeddings have hundreds of numbers.
 
-> **Correction:** He says the usual size is **784**, then notices on screen that his model prints **384**. 384 is right for `all-MiniLM-L6-v2` ([model card](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2)). The other very common size is **768**, not 784, for example in [all-mpnet-base-v2](https://huggingface.co/sentence-transformers/all-mpnet-base-v2).
+`all-MiniLM-L6-v2` gives **384** numbers ([model card](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2)). Another very common size is **768**, for example in [all-mpnet-base-v2](https://huggingface.co/sentence-transformers/all-mpnet-base-v2).
 
-> **Extra (not in the video):** In a real model, nobody chooses the features. There is no slot called "sweetness" that you can point to. The model is trained on a huge number of text pairs (over 1 billion for this one) to put texts that belong together close to each other, and it works out its own 384 directions. Any single number, like `-0.08`, means nothing to a human. Only the whole list, compared with another list, is useful. So "sweet and crunchy" is a picture to help you think, not a description of what is inside.
+In a real model, nobody chooses the features. There is no slot called "sweetness" that you can point to. The model is trained on a huge number of text pairs (over 1 billion for this one) to put texts that belong together close to each other, and it works out its own 384 directions. Any single number, like `-0.08`, means nothing to a human. Only the whole list, compared with another list, is useful. So "sweet and crunchy" is a picture to help you think, not a description of what is inside.
 
 ## Cosine similarity
 
-[[11:59]](https://www.youtube.com/watch?v=fqf4pdGCev0&t=719s) Real systems do not subtract. They use **cosine similarity**. He is clear that his subtraction is only for teaching.
+Real systems do not subtract. They use **cosine similarity**. The subtraction above is only a way to see the idea.
 
-[[20:56]](https://www.youtube.com/watch?v=fqf4pdGCev0&t=1256s) Think of each vector as an arrow starting at zero. Cosine similarity looks at the **angle** between two arrows:
+Think of each vector as an arrow starting at zero. Cosine similarity looks at the **angle** between two arrows:
 
 ```text
    same direction          at 90 degrees         opposite direction
@@ -106,19 +104,19 @@ So real embeddings have hundreds of numbers.
    very similar              not related             opposite direction
 ```
 
-How he reads the score [[13:12]](https://www.youtube.com/watch?v=fqf4pdGCev0&t=792s):
+How to read the score:
 
-| Score | His meaning |
+| Score | Meaning |
 |---|---|
 | 1 | Very similar |
 | 0.5 | Somewhat similar, like cake and apple |
 | Negative, such as -0.5 | Not similar at all |
 
-Note the naming. At first he says "cosine *difference*", and later he corrects himself: it is a **similarity**. Higher means more alike. (**Cosine distance** also exists. It is 1 minus the similarity, so there lower means more alike.)
+Note the naming. It is a **similarity**, so higher means more alike. **Cosine distance** also exists. It is 1 minus the similarity, so there lower means more alike.
 
 ### The maths, if you want it
 
-> **Extra (not in the video):** He skips the formula on purpose. It is short, so here it is with apple `[8, 7]` and cake `[10, 2]`:
+> **Going deeper:** You can use cosine similarity without knowing the formula, but it is short. Here it is with apple `[8, 7]` and cake `[10, 2]`:
 >
 > 1. Multiply matching numbers and add: 8×10 + 7×2 = 94. This is the **dot product**.
 > 2. Length of each arrow: √(8² + 7²) = 10.63 and √(10² + 2²) = 10.20. This is the **norm**.
@@ -126,22 +124,22 @@ Note the naming. At first he says "cosine *difference*", and later he corrects h
 >
 > In code: `np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b))`.
 >
-> Dividing by the lengths removes size and keeps only direction. That is the whole purpose of the part he could not remember in the video.
+> Dividing by the lengths removes size and keeps only direction.
 
 The same five foods with real cosine similarity:
 
-| Pair | His difference (low = similar) | Cosine similarity (high = similar) |
+| Pair | Difference by subtraction (low = similar) | Cosine similarity (high = similar) |
 |---|---|---|
 | Milkshake and cake | 2 | 0.981 |
 | Apple and cake | 7 | 0.867 |
 | Cake and Kurkure | 16 | 0.303 |
 | Milkshake and walnut | 20 | 0.000 |
 
-Both methods give the same order, so his shortcut teaches the right idea.
+Both methods give the same order, so the shortcut gives the right idea.
 
 ## Creating embeddings in Python
 
-[[15:16]](https://www.youtube.com/watch?v=fqf4pdGCev0&t=916s) You do not use Groq here. Embeddings come from a different kind of model. His library is **Sentence Transformers**, which runs on your own computer, so there is no API key and no cost.
+You do not use Groq here. Embeddings come from a different kind of model. The library used here is **Sentence Transformers**, which runs on your own computer, so there is no API key and no cost.
 
 ```bash
 uv add sentence-transformers numpy
@@ -150,7 +148,7 @@ uv add sentence-transformers numpy
 - **NumPy** is Python's library for working with arrays of numbers.
 - `all-MiniLM-L6-v2` is the embedding model. It is downloaded from Hugging Face (a public website for AI models) the first time and reused after that.
 
-[[18:19]](https://www.youtube.com/watch?v=fqf4pdGCev0&t=1099s) One sentence in, 384 numbers out:
+One sentence in, 384 numbers out:
 
 ```python
 from sentence_transformers import SentenceTransformer
@@ -173,11 +171,11 @@ The first run may show a warning about "unauthenticated requests to the HF Hub".
 
 Every text gives exactly 384 numbers, whether it is one word or a paragraph. That is why any two texts can be compared.
 
-> **Extra (not in the video):** There is a limit on the input. This model [cuts off text longer than 256 word pieces](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) by default, with no error. Embed a 10-page document in one go and everything after roughly the first 200 words is ignored. This is one reason documents are split into chunks (lesson 15).
+> **Going deeper:** There is a limit on the input. This model [cuts off text longer than 256 word pieces](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) by default, with no error. Embed a 10-page document in one go and everything after roughly the first 200 words is ignored. This is one reason documents are split into chunks (lesson 15).
 
 ## Testing the scores
 
-[[22:09]](https://www.youtube.com/watch?v=fqf4pdGCev0&t=1329s) He compares three pairs. I ran the same ones:
+Three pairs, with real scores:
 
 | Text 1 | Text 2 | Score |
 |---|---|---|
@@ -185,24 +183,24 @@ Every text gives exactly 384 numbers, whether it is one word or a paragraph. Tha
 | I love pizza | There are 24 vacation days | 0.085 |
 | There are 24 paid leaves | cat is a wild animal | 0.022 |
 
-He expected the last one to be negative, and it was not. That surprise is worth keeping. With this model, unrelated sentences usually score **around 0**, not -1. So do not wait for a minus sign to decide that two texts are unrelated.
+You might expect the last one to be negative, but it is not. With this model, unrelated sentences usually score **around 0**, not -1. So do not wait for a minus sign to decide that two texts are unrelated.
 
-More pairs I tried, also with real scores:
+More pairs, also with real scores:
 
 | Text 1 | Text 2 | Score | What it shows |
 |---|---|---|---|
-| There is a traffic jam on Borne Road | How much traffic is there on Borne Road right now? | 0.669 | His road example works |
+| There is a traffic jam on Borne Road | How much traffic is there on Borne Road right now? | 0.669 | The road example works |
 | cat | feline | 0.698 | No shared letters needed |
 | cat | car | 0.463 | Single short words are noisy |
 | The food was good | The food was **not** good | 0.821 | Opposite meaning, high score |
 
 The last row matters. Embeddings mostly capture **what the text is about**. Both sentences are about food quality, so they look close, even though they say opposite things.
 
-> **Extra (not in the video):** The description lists fixed thresholds (0.8, 0.6, 0.4), but the video does not teach them, and fixed numbers do not carry over between models. The makers of the BGE models say [what matters is the relative order of the scores, not the absolute value](https://huggingface.co/BAAI/bge-small-en-v1.5), because their scores mostly fall between 0.6 and 1. In the table above, 0.437 is a *good* match for MiniLM. Always look at scores on your own data first.
+> **Watch out:** You may see fixed thresholds suggested, such as 0.8, 0.6 or 0.4. Fixed numbers do not carry over between models. The makers of the BGE models say [what matters is the relative order of the scores, not the absolute value](https://huggingface.co/BAAI/bge-small-en-v1.5), because their scores mostly fall between 0.6 and 1. In the table above, 0.437 is a *good* match for MiniLM. Always look at scores on your own data first.
 
 ## How this fixes RAG
 
-[[24:28]](https://www.youtube.com/watch?v=fqf4pdGCev0&t=1468s) Put the pieces together:
+Put the pieces together:
 
 ```text
 Once:            each line of the knowledge base  --> vector
@@ -215,7 +213,7 @@ Give those lines (as text) to the LLM.
 
 Retrieval changed from **keyword-based** to **vector-based**. In a real product this is called **semantic search**: searching by meaning.
 
-> **Correction:** He ends by saying vectors will catch your question even with spelling mistakes, bad grammar or different words. Different words: yes, that is their strength. Spelling mistakes: *sometimes*. I tested it on the office knowledge base below:
+> **Common misconception:** Vectors will catch a question even with spelling mistakes, bad grammar or different words. Different words: yes, that is their strength. Spelling mistakes: only *sometimes*. A test on the office knowledge base below shows it:
 >
 > - "How much **vacation** do I get?" finds the 24 days leave line first, with 0.433.
 > - "How much **vacashun** do I get?" finds the *gym reimbursement* line first (0.284). The leave line drops to 0.171.
@@ -224,11 +222,11 @@ Retrieval changed from **keyword-based** to **vector-based**. In a real product 
 
 ## Choosing an embedding model
 
-[[17:16]](https://www.youtube.com/watch?v=fqf4pdGCev0&t=1036s) He uses the smallest model and says bigger ones, with longer vectors, perform better.
+These notes use a very small model, because it is free and fast. Bigger models with longer vectors often perform better, but not always.
 
-> **Correction:** Longer vectors do *not* automatically mean better results. Training matters at least as much. OpenAI says its `text-embedding-3-large`, cut down to only **256** numbers, still beats its older ada-002 model at the full **1,536** on a standard benchmark ([OpenAI embeddings guide](https://developers.openai.com/api/docs/guides/embeddings)). Longer vectors also cost more memory and search time.
+> **Common misconception:** Longer vectors mean better results. In fact, they do *not* automatically. Training matters at least as much. OpenAI says its `text-embedding-3-large`, cut down to only **256** numbers, still beats its older ada-002 model at the full **1,536** on a standard benchmark ([OpenAI embeddings guide](https://developers.openai.com/api/docs/guides/embeddings)). Longer vectors also cost more memory and search time.
 
-> **Extra (not in the video):** The description promises a comparison of models. Here is a short one, from their official pages:
+A short comparison, from the models' official pages:
 
 | Model | Dimension | Max input | Runs where | Use it when |
 |---|---|---|---|---|
@@ -238,7 +236,7 @@ Retrieval changed from **keyword-based** to **vector-based**. In a real product 
 | `paraphrase-multilingual-MiniLM-L12-v2` | 384 | 128 tokens | Your computer, free | Many languages, including Hindi |
 | `text-embedding-3-small` | 1536 | see OpenAI's guide | OpenAI API, paid | You prefer not to run a model yourself |
 
-Language matters for this course's audience. "Aaj road par jaam laga hua hai" against "How much traffic is there?" scores only 0.185 with MiniLM, because it is an English model. For Hindi text, test a multilingual model on your own sentences.
+Language matters too. "Aaj road par jaam laga hua hai" against "How much traffic is there?" scores only 0.185 with MiniLM, because it is an English model. For Hindi text, test a multilingual model on your own sentences.
 
 **The rule you must not break:** use the same model for the documents and for the question. Two models have different "maps", so their numbers cannot be compared, even when both have 384 dimensions. If you change the model, embed everything again.
 
@@ -264,15 +262,12 @@ model = SentenceTransformer("all-MiniLM-L6-v2")
 # Done once: one vector per document, shape (5, 384)
 document_vectors = model.encode(documents)
 
-
 def cosine_similarity(a, b):
     return np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b))
-
 
 def keyword_search(query_word):
     """Old way: does the exact word appear?"""
     return [d for d in documents if query_word.lower() in d.lower()]
-
 
 def semantic_search(query, top_k=2):
     """New way: which documents are closest in meaning?"""
@@ -283,7 +278,6 @@ def semantic_search(query, top_k=2):
     ]
     scored.sort(reverse=True)      # highest score first
     return scored[:top_k]
-
 
 print("Keyword 'vacation':", keyword_search("vacation"))
 print("Keyword 'wifi':    ", keyword_search("wifi"))
@@ -330,8 +324,6 @@ How to read it: "vacation" and "wifi" appear nowhere in the documents, yet the r
 
 ## Interview questions
 
-The first six come from the video's description.
-
 **1. What is an embedding?**
 A list of numbers that represents the meaning of a piece of data, such as a sentence. An embedding model is trained so that things with similar meaning get vectors that are close to each other. That lets a computer compare meaning using arithmetic.
 
@@ -369,7 +361,7 @@ Both sentences are about the same topic and share almost all their words, so the
 
 ## Practice
 
-1. On paper, add a third feature, "salty", to the food table. Score apple, cake, Kurkure and pickle, and find the closest pair using his subtraction method.
+1. On paper, add a third feature, "salty", to the food table. Score apple, cake, Kurkure and pickle, and find the closest pair using the subtraction method.
 2. Write five pairs of sentences. Guess each score before running `cosine_similarity`. Where were you most wrong?
 3. Replace the documents in the full example with ten lines from your own notes. Ask five questions without using any word from the notes.
 4. Run the full example again with `all-mpnet-base-v2`. Compare the order of the results, the scores and the time taken.

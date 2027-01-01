@@ -1,9 +1,5 @@
 # Lesson 4: Tokens explained
 
-> **Video:** [Episode 04: Tokens Explained](https://www.youtube.com/watch?v=e7oU6ZCvRrw) · 40:19 · **Code:** [week1/day3](https://github.com/perryvegehan/padho_with_pratyush_Ai_Enginner/tree/main/week1/day3)
->
-> This video has no English captions, so these notes come from the Hindi auto-captions.
-
 ## In one minute
 
 Computers work with numbers, not words, so text must become numbers before an LLM can use it. Doing that letter by letter makes the input too long. Doing it word by word fails, because people keep inventing words and making spelling mistakes. The answer in between is the **token**: a common, reusable piece of text. Common words are usually one token; rare words are broken into several pieces. You pay per token, for both your question and the answer, so an engineer must know how to count them, limit them with `max_tokens`, and check `finish_reason` to see whether an answer was cut off.
@@ -19,7 +15,7 @@ Computers work with numbers, not words, so text must become numbers before an LL
 
 ## The food cart story
 
-*[0:01](https://www.youtube.com/watch?v=e7oU6ZCvRrw&t=1s)*
+**
 
 You run a street food cart. Before customers arrive you prepare what most people order: Maggi, boiled eggs, tea, chocolate. You do this because you know those orders will come.
 
@@ -37,7 +33,7 @@ His definition: tokens are **common, reusable words** or parts of words.
 
 ## Why text must become numbers
 
-*[2:02](https://www.youtube.com/watch?v=e7oU6ZCvRrw&t=122s)*
+**
 
 An LLM can chat in English, Hindi or Bhojpuri, but underneath it is a computer program, and computers only handle numbers. So every chat goes through these steps:
 
@@ -50,17 +46,17 @@ The question is: *how* do we turn text into numbers? He goes through three attem
 
 ### Attempt 1: one number per letter
 
-*[4:03](https://www.youtube.com/watch?v=e7oU6ZCvRrw&t=243s)*
+**
 
 Computers already have a code for each letter, called **ASCII**: `A` is 65, `Z` is 90, `a` is 97, `z` is 122. So "hello" becomes 104, 101, 108, 108, 111. (On the board he uses made-up values and says so.)
 
 **Problem: far too long.** Five numbers for one small word. People paste in whole essays and 5,000-line code files. If every letter were a separate input, he says, the service would have to limit you to a few words at a time.
 
-**Extra (not in the video):** he mentions shortening this by *adding* the five numbers into one. That would also lose information: "listen" and "silent" have the same letters, so they would get the same total.
+**Going deeper:** he mentions shortening this by *adding* the five numbers into one. That would also lose information: "listen" and "silent" have the same letters, so they would get the same total.
 
 ### Attempt 2: one number per word
 
-*[8:10](https://www.youtube.com/watch?v=e7oU6ZCvRrw&t=490s)*
+**
 
 Take the Oxford dictionary, about 6 lakh (600,000) words by his count, and give each a number: hello = 1, the = 2, apple = 3, and so on. This is much shorter.
 
@@ -76,7 +72,7 @@ None of these has a number, and you cannot keep adding new ones forever, because
 
 ### Attempt 3: tokens
 
-*[13:16](https://www.youtube.com/watch?v=e7oU6ZCvRrw&t=796s)*
+**
 
 Scan a huge amount of text from the internet, find the pieces that appear most often, and give *those* numbers. "the", "in" and "walk" appear constantly, so each gets its own token. "Pratyush" is rare, so it does not.
 
@@ -89,7 +85,7 @@ Scan a huge amount of text from the internet, find the pieces that appear most o
 
 ## How a word is split
 
-*[15:18](https://www.youtube.com/watch?v=e7oU6ZCvRrw&t=918s)*
+**
 
 **Think of a child learning English.** The child learns *play*, *walk* and *eat*. Then the child notices that adding *-ing* means "doing it now". From there, *playing*, *walking* and *eating* need no separate memorising. If you ask the meaning of a new word, the child breaks it into known parts.
 
@@ -103,18 +99,16 @@ So what decides the number of tokens is **how common the text is**, not how long
 
 ### Checking it with a real tokenizer
 
-**Extra (not in the video).** The program that splits text into tokens is called a **tokenizer**. OpenAI publishes one, `tiktoken`. It runs on your own laptop and needs no API key.
+**Going deeper:** The program that splits text into tokens is called a **tokenizer**. OpenAI publishes one, `tiktoken`. It runs on your own laptop and needs no API key.
 
 ```python
 import tiktoken
 
 encoder = tiktoken.get_encoding("o200k_base")  # the tokenizer of GPT-4o
 
-
 def split(text):
     """Return the text as a list of its token pieces."""
     return [encoder.decode([token_id]) for token_id in encoder.encode(text)]
-
 
 for text in ["the", "walking", " programming", "Pratyush", " Bangalore",
              "Pratyushification", "apple", "aple", "I love you"]:
@@ -151,7 +145,7 @@ What this shows:
 
 ### How the pieces are chosen
 
-**Extra (not in the video).** The usual method is **Byte Pair Encoding (BPE)**:
+**Going deeper:** The usual method is **Byte Pair Encoding (BPE)**:
 
 1. Start with single characters.
 2. Find the pair that appears together most often, for example `i` + `n`.
@@ -167,7 +161,7 @@ He says one company might choose 1 lakh tokens and another 1 crore. Real vocabul
 
 ## Tokens are money
 
-*[20:22](https://www.youtube.com/watch?v=e7oU6ZCvRrw&t=1222s)*
+**
 
 Providers charge per **token**, not per word. His simple picture: at ₹1 per token, "Bangalore" costs ₹1 and "Pratyush" costs ₹3, although "Bangalore" is the longer word. (₹1 is only for illustration. Real prices are far lower.)
 
@@ -181,7 +175,7 @@ You pay for both directions:
 
 ### Real prices
 
-**Extra (not in the video).** The video description promises a price comparison, but the video does not show one, so here it is. Input and output have **different** prices, and output usually costs several times more, because the model must generate it one token at a time.
+**Going deeper:** The video description promises a price comparison, but the video does not show one, so here it is. Input and output have **different** prices, and output usually costs several times more, because the model must generate it one token at a time.
 
 The example: each call has 500 input tokens and 300 output tokens, and your app makes 1 million calls a month.
 
@@ -195,11 +189,9 @@ PRICES = {
     "GPT-4o": (2.50, 10.00),
 }
 
-
 def cost(input_tokens, output_tokens, prices):
     input_price, output_price = prices
     return (input_tokens * input_price + output_tokens * output_price) / 1_000_000
-
 
 calls_per_month = 1_000_000
 for model, prices in PRICES.items():
@@ -254,7 +246,7 @@ With the older tokenizer, the Hindi sentence needed about four times as many tok
 
 ### Warning: do not name your file `token.py`
 
-*[25:24](https://www.youtube.com/watch?v=e7oU6ZCvRrw&t=1524s)*
+**
 
 He created `token.py`, got a "circular import" error, and spent several minutes searching before he renamed the file to `tokens.py`. He kept this in the video on purpose: everybody gets errors, and tutorials that hide them make learners think they are the only ones.
 
@@ -278,7 +270,7 @@ ImportError: cannot import name 'load_dotenv' from partially initialized module 
 
 ### Three prompts, three costs
 
-*[34:30](https://www.youtube.com/watch?v=e7oU6ZCvRrw&t=2070s)*
+**
 
 He sends three prompts in a loop and prints the token counts. His results:
 
@@ -293,7 +285,7 @@ Two lessons: a longer request does not cost much, but a longer **answer** does. 
 
 ### Why does "Hi!" cost 37 tokens?
 
-*[37:32](https://www.youtube.com/watch?v=e7oU6ZCvRrw&t=2252s)*
+**
 
 He expected one token and got 37.
 
@@ -321,7 +313,7 @@ So it is a fixed extra of 35 tokens per call for this simple case, not a multipl
 
 ## Limiting the answer: `max_tokens`
 
-*[22:22](https://www.youtube.com/watch?v=e7oU6ZCvRrw&t=1342s) and [38:32](https://www.youtube.com/watch?v=e7oU6ZCvRrw&t=2312s)*
+* and*
 
 Your manager says: "Answers must stay under 100 tokens, we are paying for this." You pass a limit:
 
@@ -343,7 +335,7 @@ What happens at the limit? The model does **not** write a shorter answer. It wri
 
 ## Was the answer cut? `finish_reason`
 
-*[38:32](https://www.youtube.com/watch?v=e7oU6ZCvRrw&t=2312s)*
+**
 
 Each answer says why it ended:
 
@@ -360,7 +352,7 @@ His experiment:
 
 In a real product, always check this. Half an answer can look complete to your code, and half a JSON object will crash it ([lesson 5](05-json-and-pydantic.md)).
 
-**Extra (not in the video): reasoning models.** The replacement model, `gpt-oss-120b`, *thinks* before it answers, and its thinking is part of the output tokens. So output counts are higher than in his video, and a very small limit such as 50 can be used up by thinking alone, leaving an **empty answer** with `finish_reason: length`. Setting `reasoning_effort="low"` reduces the thinking ([Groq reasoning docs](https://console.groq.com/docs/reasoning)).
+**Going deeper: reasoning models.** The replacement model, `gpt-oss-120b`, *thinks* before it answers, and its thinking is part of the output tokens. So output counts are higher than in his video, and a very small limit such as 50 can be used up by thinking alone, leaving an **empty answer** with `finish_reason: length`. Setting `reasoning_effort="low"` reduces the thinking ([Groq reasoning docs](https://console.groq.com/docs/reasoning)).
 
 ## Full example
 
@@ -378,7 +370,7 @@ if not my_api_key:
     raise ValueError("GROQ_API_KEY not found. Check your .env file.")
 
 client = Groq(api_key=my_api_key)
-MODEL = "openai/gpt-oss-120b"  # the video uses llama-3.3-70b-versatile (retired)
+MODEL = "openai/gpt-oss-120b"
 
 prompts = [
     "Hi!",
@@ -415,7 +407,7 @@ Write a 1000 word essay on machine learning
   WARNING: the answer was cut off
 ```
 
-## Extra (not in the video): the context window
+## The context window
 
 The **context window** is the maximum number of tokens a model can handle in one call, input and output together. For `gpt-oss-120b` it is 131,072. By the average rule below, that is very roughly 98,000 English words.
 
@@ -437,22 +429,22 @@ This matters in chats, because the whole history is sent again each time ([lesso
 
 ## Interview questions
 
-**1. What is a token?** *(from the video)*
+**1. What is a token?**
 A token is the unit of text an LLM reads and writes: a common, reusable piece, which can be a whole word, part of a word, a space or punctuation. Common words are usually one token, and rare words are split into several. Each token has a number, and the model works with those numbers.
 
-**2. Why not use letters or whole words?** *(from the video)*
+**2. Why not use letters or whole words?**
 Letters make the input far too long. Whole words need an endless list, because of names, slang and spelling mistakes. Tokens keep the input short and can still build any new word from pieces.
 
-**3. Is one token equal to four characters?** *(from the video)*
+**3. Is one token equal to four characters?**
 No, that is only an average for English. The count depends on how common the text is: " Bangalore" is one token and "Pratyush" is three, although "Pratyush" is shorter. Other languages have different averages.
 
-**4. A user typed "Hi" and was charged 37 tokens. Why?** *(from his demo)*
+**4. A user typed "Hi" and was charged 37 tokens. Why?**
 The message is wrapped in a chat template with special tokens, role names and sometimes a default system text. That fixed extra is counted as input. With a real system prompt and chat history, the extra becomes much larger.
 
-**5. How do you detect a truncated answer, and what do you do?** *(from the video)*
+**5. How do you detect a truncated answer, and what do you do?**
 I check `finish_reason`. If it is `length`, the output hit the limit. Then I raise the limit, ask for a shorter answer, or split the task into parts.
 
-**6. How would you reduce LLM cost in production?** *(from the video description)*
+**6. How would you reduce LLM cost in production?**
 First, measure tokens per feature. Then: (1) use a cheaper model for easy tasks; (2) shorten the output, because it usually costs more per token; (3) send less input, by trimming history and including only relevant documents; (4) use caching for repeated prompts, and batch processing for work that is not urgent. I would check quality after each change.
 
 ## Quick revision
@@ -478,7 +470,6 @@ First, measure tokens per feature. Then: (1) use a cheaper model for easy tasks;
 
 ## Sources and further reading
 
-- [His code for day 3](https://github.com/perryvegehan/padho_with_pratyush_Ai_Enginner/tree/main/week1/day3)
 - [tiktoken](https://github.com/openai/tiktoken), including a short explanation of BPE
 - [Python `token` module](https://docs.python.org/3/library/token.html)
 - [Llama 3.3 tokenizer files](https://huggingface.co/unsloth/Llama-3.3-70B-Instruct), used for the chat template count
