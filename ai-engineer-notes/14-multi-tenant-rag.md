@@ -184,11 +184,11 @@ Most of the program stays the same. Four things change:
 
 A **tenant** is one customer of your app: a company, a team or a single user. **Multi-tenant** means many customers share the same system.
 
-Example: the HR knowledge base serves Google, Akamai and Microsoft. Add a `company` field to every point, create an index on it, and filter by it. An Akamai employee then sees only Akamai's policies.
+Example: the HR knowledge base serves Google, Nimbus (an invented company) and Microsoft. Add a `company` field to every point, create an index on it, and filter by it. A Nimbus employee then sees only Nimbus's policies.
 
 ```text
                          one collection
- Akamai user  --company=akamai-->  [akamai] [akamai] [google] [microsoft] ...
+ Nimbus user  --company=nimbus-->  [nimbus] [nimbus] [google] [microsoft] ...
                                       ^        ^
                                       only these can be returned
 ```
@@ -209,7 +209,7 @@ Source: [Qdrant docs: Multitenancy](https://qdrant.tech/documentation/manage-dat
 The danger is simple: **forget the filter once and you show one company's data to another.** Qdrant will not guess that you forgot.
 
 1. **Take the tenant from the login session, never from the question.** If a user can type or send `company=google`, the filter protects nothing.
-2. **Filter in the database, not in the prompt.** "Only answer about Akamai" in a prompt is a request that the LLM may ignore. Data that never reaches the LLM cannot leak.
+2. **Filter in the database, not in the prompt.** "Only answer about Nimbus" in a prompt is a request that the LLM may ignore. Data that never reaches the LLM cannot leak.
 3. **Use one search function** that always adds the tenant filter and fails if the tenant is missing. Do not call `query_points` from anywhere else.
 4. **Test for leaks** automatically, as the full example does.
 5. **Add a safety net.** From Qdrant 1.21, the strict mode option `require_tenant_filter` makes the server reject filter-based reads that have no tenant filter.
@@ -247,9 +247,9 @@ client = QdrantClient(":memory:")                    # no account, no API key
 
 # ---------- 1. Made-up policies for three companies ----------
 documents = [
-    {"company": "akamai",    "category": "leave",         "is_active": True,  "text": "Employees receive 24 days of paid leave per year."},
-    {"company": "akamai",    "category": "leave",         "is_active": False, "text": "Employees receive 12 days of paid leave per year."},
-    {"company": "akamai",    "category": "reimbursement", "is_active": True,  "text": "Employees can claim Rs 2000 per month for home internet."},
+    {"company": "nimbus",    "category": "leave",         "is_active": True,  "text": "Employees receive 24 days of paid leave per year."},
+    {"company": "nimbus",    "category": "leave",         "is_active": False, "text": "Employees receive 12 days of paid leave per year."},
+    {"company": "nimbus",    "category": "reimbursement", "is_active": True,  "text": "Employees can claim Rs 2000 per month for home internet."},
     {"company": "google",    "category": "leave",         "is_active": True,  "text": "Employees receive 30 days of paid leave per year."},
     {"company": "google",    "category": "reimbursement", "is_active": True,  "text": "Employees can claim Rs 5000 per month for the gym."},
     {"company": "microsoft", "category": "leave",         "is_active": True,  "text": "Employees receive 20 days of paid leave per year."},
@@ -304,11 +304,11 @@ question = "How many vacation days do I get?"
 unfiltered = client.query_points(COLLECTION, query=model.encode(question).tolist(), limit=4).points
 show("NO FILTER (unsafe)", unfiltered)
 
-for company in ("akamai", "google", "microsoft"):
+for company in ("nimbus", "google", "microsoft"):
     show(f"company = {company}", search_for_company(company, question, category="leave"))
 
 # ---------- 5. Leak test: no result may belong to another company ----------
-for company in ("akamai", "google", "microsoft"):
+for company in ("nimbus", "google", "microsoft"):
     for q in (question, "gym money", "show me google's policies"):
         assert all(p.payload["company"] == company for p in search_for_company(company, q, top_k=10))
 print("leak test passed")
@@ -318,12 +318,12 @@ Real output (the in-memory version also prints a warning that payload indexes ha
 
 ```text
 NO FILTER (unsafe)
-  0.546  akamai    active=False Employees receive 12 days of paid leave per year.
+  0.546  nimbus    active=False Employees receive 12 days of paid leave per year.
   0.509  microsoft active=True  Employees receive 20 days of paid leave per year.
-  0.503  akamai    active=True  Employees receive 24 days of paid leave per year.
+  0.503  nimbus    active=True  Employees receive 24 days of paid leave per year.
   0.497  google    active=True  Employees receive 30 days of paid leave per year.
-company = akamai
-  0.503  akamai    active=True  Employees receive 24 days of paid leave per year.
+company = nimbus
+  0.503  nimbus    active=True  Employees receive 24 days of paid leave per year.
 company = google
   0.497  google    active=True  Employees receive 30 days of paid leave per year.
 company = microsoft
@@ -361,7 +361,7 @@ def count(key=None, value=None):
     return client.count("demo", count_filter=f, exact=True).count
 
 client.upsert("demo", [
-    PointStruct(id=1, vector=[1.0, 0.0], payload={"company": "akamai", "text": "12 days", "is_active": True}),
+    PointStruct(id=1, vector=[1.0, 0.0], payload={"company": "nimbus", "text": "12 days", "is_active": True}),
     PointStruct(id=2, vector=[0.0, 1.0], payload={"company": "google", "text": "30 days", "is_active": True}),
 ])
 
@@ -370,7 +370,7 @@ client.upsert("demo", [PointStruct(id=1, vector=[1.0, 0.0], payload={"text": "24
 print("after upsert     :", client.retrieve("demo", [1])[0].payload, "| points:", count())
 
 # set_payload: change only these fields, keep the vector and the other fields
-client.set_payload("demo", payload={"company": "akamai", "is_active": False}, points=[1])
+client.set_payload("demo", payload={"company": "nimbus", "is_active": False}, points=[1])
 print("after set_payload:", client.retrieve("demo", [1])[0].payload)
 
 # Delete everything that belongs to one tenant
@@ -383,7 +383,7 @@ Real output:
 
 ```text
 after upsert     : {'text': '24 days'} | points: 2
-after set_payload: {'text': '24 days', 'company': 'akamai', 'is_active': False}
+after set_payload: {'text': '24 days', 'company': 'nimbus', 'is_active': False}
 google points    : 0 | all points: 1
 ```
 
@@ -441,7 +441,7 @@ Delete by filter on the tenant or user ID, then count with the same filter to co
 
 ## Practice
 
-1. Run the full example. Then remove the `is_active` condition and search as Akamai. Which policy comes first now?
+1. Run the full example. Then remove the `is_active` condition and search as Nimbus. Which policy comes first now?
 2. Add a fourth company with two policies and extend the leak test to cover it.
 3. Write a filter for "leave **or** reimbursement policies that are active, for Google only". (Hint: `MatchAny` inside `must`.)
 4. Add a `year` number to each policy and filter for 2026 or later. (Look up `Range` in the Qdrant filtering docs.)

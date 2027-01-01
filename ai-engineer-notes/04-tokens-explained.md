@@ -8,14 +8,12 @@ Computers work with numbers, not words, so text must become numbers before an LL
 
 - Why tokens exist, and why letters and words were not good enough
 - What a token is, and how a word is split
-- Why "Hi" used 37 tokens in his demo
+- Why a message as short as "Hi!" can cost 37 tokens
 - Input, output and total tokens, and how they become money
 - `max_tokens` and `finish_reason`
 - Why you must never name your file `token.py`
 
 ## The food cart story
-
-**
 
 You run a street food cart. Before customers arrive you prepare what most people order: Maggi, boiled eggs, tea, chocolate. You do this because you know those orders will come.
 
@@ -26,14 +24,12 @@ That is the whole idea of tokens:
 | Food cart | LLM |
 |---|---|
 | Common items kept ready | Common pieces of text, each with a ready number |
-| A strange order | A rare word, such as "Pratyush" |
+| A strange order | A rare word, such as "Pranjali" |
 | Built from ready items | Built from several tokens |
 
-His definition: tokens are **common, reusable words** or parts of words.
+In short: tokens are **common, reusable words** or parts of words.
 
 ## Why text must become numbers
-
-**
 
 An LLM can chat in English, Hindi or Bhojpuri, but underneath it is a computer program, and computers only handle numbers. So every chat goes through these steps:
 
@@ -42,39 +38,33 @@ An LLM can chat in English, Hindi or Bhojpuri, but underneath it is a computer p
          encode                            decode
 ```
 
-The question is: *how* do we turn text into numbers? He goes through three attempts.
+The question is: *how* do we turn text into numbers? Let us go through three attempts.
 
 ### Attempt 1: one number per letter
 
-**
+Computers already have a code for each letter, called **ASCII**: `A` is 65, `Z` is 90, `a` is 97, `z` is 122. So "hello" becomes 104, 101, 108, 108, 111.
 
-Computers already have a code for each letter, called **ASCII**: `A` is 65, `Z` is 90, `a` is 97, `z` is 122. So "hello" becomes 104, 101, 108, 108, 111. (On the board he uses made-up values and says so.)
+**Problem: far too long.** Five numbers for one small word. People paste in whole essays and 5,000-line code files. If every letter were a separate input, the service would have to limit you to much shorter texts.
 
-**Problem: far too long.** Five numbers for one small word. People paste in whole essays and 5,000-line code files. If every letter were a separate input, he says, the service would have to limit you to a few words at a time.
-
-**Going deeper:** he mentions shortening this by *adding* the five numbers into one. That would also lose information: "listen" and "silent" have the same letters, so they would get the same total.
+Could you shorten this by *adding* the five numbers into one? No, because that loses information: "listen" and "silent" have the same letters, so they would get the same total.
 
 ### Attempt 2: one number per word
 
-**
-
-Take the Oxford dictionary, about 6 lakh (600,000) words by his count, and give each a number: hello = 1, the = 2, apple = 3, and so on. This is much shorter.
+Take the Oxford dictionary, about 6 lakh (600,000) words, and give each a number: hello = 1, the = 2, apple = 3, and so on. This is much shorter.
 
 **Problem: people do not write only dictionary words.**
 
-- Names: "Pratyush"
+- Names: "Pranjali"
 - New companies: "Zomato"
 - Joined words: "Alexfin"
-- Invented words and slang: he jokes about a student saying he has gone through "Pratyushification"
+- Invented words and slang: "Pranjaliification", a joke word for becoming more like Pranjali
 - Spelling mistakes: "aple" for "apple"
 
 None of these has a number, and you cannot keep adding new ones forever, because the number of possible words is practically endless.
 
 ### Attempt 3: tokens
 
-**
-
-Scan a huge amount of text from the internet, find the pieces that appear most often, and give *those* numbers. "the", "in" and "walk" appear constantly, so each gets its own token. "Pratyush" is rare, so it does not.
+Scan a huge amount of text from the internet, find the pieces that appear most often, and give *those* numbers. "the", "in" and "walk" appear constantly, so each gets its own token. "Pranjali" is rare, so it does not.
 
 | | Letters | Words | Tokens |
 |---|---|---|---|
@@ -85,21 +75,19 @@ Scan a huge amount of text from the internet, find the pieces that appear most o
 
 ## How a word is split
 
-**
-
 **Think of a child learning English.** The child learns *play*, *walk* and *eat*. Then the child notices that adding *-ing* means "doing it now". From there, *playing*, *walking* and *eating* need no separate memorising. If you ask the meaning of a new word, the child breaks it into known parts.
 
-In the same way, he says:
+In the same way:
 
 - `programming` → `program` + `ming`
-- `Pratyush` → `Pr` + `aty` + `ush`, perhaps because `Pr` is common in names such as Pranay, Pranjal and Pragya
-- `Bangalore` → one token, because it is common, although it has 9 letters and "Pratyush" has only 8 (the captions do not make clear whether he says Bangalore or Bengaluru; both have 9 letters)
+- `Pranjali` → `Pr` + `anj` + `ali`, perhaps because `Pr` is common in names such as Pranay, Pratik and Pragya
+- `Bangalore` → one token, because it is common, although it has 9 letters and "Pranjali" has only 8
 
-So what decides the number of tokens is **how common the text is**, not how long it is. That is why he rejects the popular statement "four letters make one token".
+So what decides the number of tokens is **how common the text is**, not how long it is. That is why the popular statement "four letters make one token" is not a definition.
 
 ### Checking it with a real tokenizer
 
-**Going deeper:** The program that splits text into tokens is called a **tokenizer**. OpenAI publishes one, `tiktoken`. It runs on your own laptop and needs no API key.
+The program that splits text into tokens is called a **tokenizer**. OpenAI publishes one, `tiktoken`. It runs on your own laptop and needs no API key.
 
 ```python
 import tiktoken
@@ -110,12 +98,12 @@ def split(text):
     """Return the text as a list of its token pieces."""
     return [encoder.decode([token_id]) for token_id in encoder.encode(text)]
 
-for text in ["the", "walking", " programming", "Pratyush", " Bangalore",
-             "Pratyushification", "apple", "aple", "I love you"]:
+for text in ["the", "walking", " programming", "Pranjali", " Bangalore",
+             "Pranjaliification", "apple", "aple", "I love you"]:
     pieces = split(text)
     print(f"{text!r:22} {len(pieces)}  {pieces}")
 
-print("The numbers behind 'Pratyush':", encoder.encode("Pratyush"))
+print("The numbers behind 'Pranjali':", encoder.encode("Pranjali"))
 print("Vocabulary size:", encoder.n_vocab)
 ```
 
@@ -125,27 +113,27 @@ Run it with `uv run --with tiktoken count.py`. Real output:
 'the'                  1  ['the']
 'walking'              1  ['walking']
 ' programming'         1  [' programming']
-'Pratyush'             3  ['Pr', 'aty', 'ush']
+'Pranjali'             3  ['Pr', 'anj', 'ali']
 ' Bangalore'           1  [' Bangalore']
-'Pratyushification'    4  ['Pr', 'aty', 'ush', 'ification']
+'Pranjaliification'    4  ['Pr', 'anj', 'ali', 'ification']
 'apple'                1  ['apple']
 'aple'                 2  ['ap', 'le']
 'I love you'           3  ['I', ' love', ' you']
-The numbers behind 'Pratyush': [2938, 20204, 1776]
+The numbers behind 'Pranjali': [2938, 17217, 3010]
 Vocabulary size: 200019
 ```
 
 What this shows:
 
-- His guess for "Pratyush" is exactly right: three tokens, `Pr`, `aty`, `ush`.
+- "Pranjali" is a rare word, so it is built from three tokens: `Pr`, `anj`, `ali`.
 - A spelling mistake costs more: "apple" is 1 token, "aple" is 2.
 - Spaces belong to tokens. `' Bangalore'` **with** a space in front is 1 token. At the very start of a text, without the space, it is 2 (`B`, `angalore`).
 - Common longer forms have their own token. "walking" is a single token here, not `walk` + `ing`. The child example explains the *idea*; the exact split depends on the tokenizer.
-- He guessed that "aeroplane" might be one token. In this tokenizer it is 4 (`a`, `er`, `opl`, `ane`), while `' airplane'` is 1, because American spelling is more common online.
+- You might guess that "aeroplane" is one token. In this tokenizer it is 4 (`a`, `er`, `opl`, `ane`), while `' airplane'` is 1, because American spelling is more common online.
 
 ### How the pieces are chosen
 
-**Going deeper:** The usual method is **Byte Pair Encoding (BPE)**:
+The usual method is **Byte Pair Encoding (BPE)**:
 
 1. Start with single characters.
 2. Find the pair that appears together most often, for example `i` + `n`.
@@ -153,21 +141,19 @@ What this shows:
 4. Repeat thousands of times: `in` + `g` → `ing`, and so on.
 5. Stop when the list (the **vocabulary**) reaches the chosen size.
 
-He says one company might choose 1 lakh tokens and another 1 crore. Real vocabularies are nearer the lower end: GPT-4o's tokenizer has 200,019.
+Each company chooses its own size: one might pick 1 lakh (100,000) tokens and another 1 crore (10 million). Real vocabularies are nearer the lower end: GPT-4o's tokenizer has 200,019.
 
-> **Extra: does a token mean something to the model?** He describes a token as a piece whose *meaning* the model knows. That is a helpful picture, but the tokenizer itself only counts how often pieces appear. `aty` has no meaning in any language. The model learns meaning later, in training, from how tokens are used together. See [lesson 11](11-embeddings.md).
+> **Going deeper: does a token mean something to the model?** It is a helpful picture to think of a token as a piece whose *meaning* the model knows. But the tokenizer itself only counts how often pieces appear. `anj` means nothing by itself. The model learns meaning later, in training, from how tokens are used together. See [lesson 11](11-embeddings.md).
 
 **Why LLMs miscount letters.** The model sees "strawberry" as `st`, `raw`, `berry`, not as ten separate letters. So "how many r's are there?" is harder than it looks. [Lesson 17](17-why-llms-fail-at-maths.md) continues this topic.
 
 ## Tokens are money
 
-**
-
-Providers charge per **token**, not per word. His simple picture: at ₹1 per token, "Bangalore" costs ₹1 and "Pratyush" costs ₹3, although "Bangalore" is the longer word. (₹1 is only for illustration. Real prices are far lower.)
+Providers charge per **token**, not per word. A simple picture: at ₹1 per token, "Bangalore" costs ₹1 and "Pranjali" costs ₹3, although "Bangalore" is the longer word. (₹1 is only for illustration. Real prices are far lower.)
 
 You pay for both directions:
 
-| Name in the API | What it is | His example |
+| Name in the API | What it is | Example |
 |---|---|---|
 | `prompt_tokens` (input) | Everything you send | 100 |
 | `completion_tokens` (output) | What the model writes | 200 |
@@ -175,9 +161,9 @@ You pay for both directions:
 
 ### Real prices
 
-**Going deeper:** The video description promises a price comparison, but the video does not show one, so here it is. Input and output have **different** prices, and output usually costs several times more, because the model must generate it one token at a time.
+Input and output have **different** prices, and output usually costs several times more, because the model must generate it one token at a time.
 
-The example: each call has 500 input tokens and 300 output tokens, and your app makes 1 million calls a month.
+Suppose each call has 500 input tokens and 300 output tokens, and your app makes 1 million calls a month.
 
 ```python
 # (input price, output price) in dollars per 1 million tokens, checked 1 January 2027
@@ -215,7 +201,7 @@ Prices change often. Check the provider's page before planning anything.
 
 ### Hindi and Hinglish
 
-**Extra (not in the video; the description mentions it).** Tokenizers learned mostly from English text, so other languages often need more tokens for the same meaning.
+Tokenizers learned mostly from English text, so other languages often need more tokens for the same meaning.
 
 ```python
 import tiktoken
@@ -242,15 +228,13 @@ Hindi     newer:  24   older:  67
 
 With the older tokenizer, the Hindi sentence needed about four times as many tokens as the English one (67 against 16). The newer one brings it down to 1.5 times (24 against 16). So "Hindi is more expensive" is still true, but how much depends on the model. Measure it on your own text.
 
-## The laptop part
+## Counting tokens in a real call
 
 ### Warning: do not name your file `token.py`
 
-**
+It feels natural to call a practice file about tokens `token.py`. If you do, you get a confusing "circular import" error. Name it `tokens.py` instead.
 
-He created `token.py`, got a "circular import" error, and spent several minutes searching before he renamed the file to `tokens.py`. He kept this in the video on purpose: everybody gets errors, and tutorials that hide them make learners think they are the only ones.
-
-**Why it happens.** He calls `token.py` a reserved name. More exactly, Python already has a built-in module called [`token`](https://docs.python.org/3/library/token.html), and other built-in modules use it. Python looks in your script's folder first, finds *your* file, and loads the wrong one:
+**Why it happens.** `token` is not a reserved word, but Python already has a built-in module called [`token`](https://docs.python.org/3/library/token.html), and other built-in modules use it. Python looks in your script's folder first, finds *your* file, and loads the wrong one:
 
 ```
 your script -> dotenv -> logging -> traceback -> linecache -> tokenize -> token
@@ -258,38 +242,36 @@ your script -> dotenv -> logging -> traceback -> linecache -> tokenize -> token
                                         should be Python's own file, but it finds YOURS
 ```
 
-I reproduced this. The last line of the error is:
+The last line of the error is:
 
 ```text
 ImportError: cannot import name 'load_dotenv' from partially initialized module 'dotenv' (most likely due to a circular import)
 ```
 
 - Avoid the names of built-in or installed modules: `token.py`, `json.py`, `random.py`, `logging.py`, `groq.py`.
-- **Delete** or rename the bad file. In my test, a correct `tokens.py` also failed while `token.py` was still in the same folder.
-- His tip: add your own name to the file name. Nobody else has a module called that.
+- **Delete** or rename the bad file. In a test, a correct `tokens.py` also failed while `token.py` was still in the same folder.
+- Tip: add your own name to the file name. Nobody else has a module called that.
 
 ### Three prompts, three costs
 
-**
-
-He sends three prompts in a loop and prints the token counts. His results:
+Send a few prompts in a loop and print the token counts. Results from one test run with `llama-3.3-70b-versatile`:
 
 | Prompt | Input tokens | Output tokens |
 |---|---|---|
 | "Hi!" | 37 | 23 |
 | "Explain time travel in Detail" | 41 | 109 |
-| the same + "but under 100 words" | not read out | 77 |
-| "Write a 1000 word essay on Machine learning" | 45 | over 1,000 (the exact figure is unclear in the captions) |
+| the same + "but under 100 words" | slightly more than 41 | 77 |
+| "Write a 1000 word essay on Machine learning" | 45 | over 1,000 |
+
+Many older tutorials use that model. Groq retired it on 16 August 2026 for free and developer accounts ([deprecations](https://console.groq.com/docs/deprecations)); the code in these notes uses `openai/gpt-oss-120b`, which gives different counts.
 
 Two lessons: a longer request does not cost much, but a longer **answer** does. And a few words in the prompt ("under 100 words") reduced the output.
 
 ### Why does "Hi!" cost 37 tokens?
 
-**
+You might expect one or two tokens, but the API reports 37.
 
-He expected one token and got 37.
-
-> **Correction:** he explains this as Groq's algorithm adding spaces before and after "Hi". It is not spaces. Before your text reaches the model, it is placed inside a **chat template**: special marks that show where each message starts and ends, who is speaking, and for this model a short hidden system text with dates. You pay for the template as well.
+> **Common misconception:** the provider adds spaces around "Hi!". In fact it is not spaces. Before your text reaches the model, it is placed inside a **chat template**: special marks that show where each message starts and ends, who is speaking, and for this model a short hidden system text with dates. You pay for the template as well.
 
 For Llama 3.3, the template looks like this (spacing simplified):
 
@@ -301,9 +283,9 @@ Today Date: 10 Jul 2026
 Hi!<|eot_id|><|start_header_id|>assistant<|end_header_id|>
 ```
 
-I counted this with the Llama 3.3 tokenizer, and the numbers match his screen exactly:
+Counting this with the Llama 3.3 tokenizer gives exactly the numbers that the API reported:
 
-| Text | Tokens in the text | Template | Total | His screen |
+| Text | Tokens in the text | Template | Total | Reported by the API |
 |---|---|---|---|---|
 | Hi! | 2 | 35 | 37 | 37 |
 | Explain time travel in Detail | 6 | 35 | 41 | 41 |
@@ -312,8 +294,6 @@ I counted this with the Llama 3.3 tokenizer, and the numbers match his screen ex
 So it is a fixed extra of 35 tokens per call for this simple case, not a multiple of your text. Other models have different templates and different extras.
 
 ## Limiting the answer: `max_tokens`
-
-* and*
 
 Your manager says: "Answers must stay under 100 tokens, we are paying for this." You pass a limit:
 
@@ -335,14 +315,12 @@ What happens at the limit? The model does **not** write a shorter answer. It wri
 
 ## Was the answer cut? `finish_reason`
 
-**
-
 Each answer says why it ended:
 
 - `stop`: the model finished by itself
 - `length`: it hit the limit, so the answer is incomplete
 
-His experiment:
+The same three prompts with different limits, in a test run with the Llama model:
 
 | Limit | "Hi!" | Time travel | 1000-word essay |
 |---|---|---|---|
@@ -352,11 +330,11 @@ His experiment:
 
 In a real product, always check this. Half an answer can look complete to your code, and half a JSON object will crash it ([lesson 5](05-json-and-pydantic.md)).
 
-**Going deeper: reasoning models.** The replacement model, `gpt-oss-120b`, *thinks* before it answers, and its thinking is part of the output tokens. So output counts are higher than in his video, and a very small limit such as 50 can be used up by thinking alone, leaving an **empty answer** with `finish_reason: length`. Setting `reasoning_effort="low"` reduces the thinking ([Groq reasoning docs](https://console.groq.com/docs/reasoning)).
+**Going deeper: reasoning models.** The model used in these notes, `gpt-oss-120b`, *thinks* before it answers, and its thinking is part of the output tokens. So output counts are higher than in the Llama results above, and a very small limit such as 50 can be used up by thinking alone, leaving an **empty answer** with `finish_reason: length`. Setting `reasoning_effort="low"` reduces the thinking ([Groq reasoning docs](https://console.groq.com/docs/reasoning)).
 
 ## Full example
 
-Based on his `tokens.py`.
+Save this as `tokens.py`.
 
 ```python
 import os
@@ -413,7 +391,7 @@ The **context window** is the maximum number of tokens a model can handle in one
 
 This matters in chats, because the whole history is sent again each time ([lesson 2](02-first-llm-call.md)). If each question and each answer is 100 tokens, then message 1 sends 100 tokens, message 2 sends 300, message 3 sends 500, and message 10 sends 1,900. Long chats get slower and more expensive, and in the end they do not fit.
 
-**A quick estimate for English:** 1 token is about 4 characters, or about three quarters of a word. This is where the "four letters" saying comes from. It is an *average* over long text and useful for planning. He is right that it is not a *definition*.
+**A quick estimate for English:** 1 token is about 4 characters, or about three quarters of a word. This is where the "four letters" saying comes from. It is an *average* over long text and useful for planning, but it is not a *definition*.
 
 ## Common mistakes
 
@@ -436,7 +414,7 @@ A token is the unit of text an LLM reads and writes: a common, reusable piece, w
 Letters make the input far too long. Whole words need an endless list, because of names, slang and spelling mistakes. Tokens keep the input short and can still build any new word from pieces.
 
 **3. Is one token equal to four characters?**
-No, that is only an average for English. The count depends on how common the text is: " Bangalore" is one token and "Pratyush" is three, although "Pratyush" is shorter. Other languages have different averages.
+No, that is only an average for English. The count depends on how common the text is: " Bangalore" is one token and "Pranjali" is three, although "Pranjali" is shorter. Other languages have different averages.
 
 **4. A user typed "Hi" and was charged 37 tokens. Why?**
 The message is wrapped in a chat template with special tokens, role names and sometimes a default system text. That fixed extra is counted as input. With a real system prompt and chat history, the extra becomes much larger.

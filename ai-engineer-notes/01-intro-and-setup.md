@@ -183,7 +183,7 @@ An **API key** is a long secret string that tells a service who is calling. Trea
 2. Create a **free** cluster. Any name, default AWS option.
 3. Copy **two** things: the **API key** (shown only once) and the **cluster endpoint**, which is the web address of your database.
 
-> **Watch out: a card is needed.** Older guides say that Qdrant's free cluster needs no credit card. Qdrant's current docs say you must **add a credit card on the Billing Details screen to create a free cluster**, and that you will not be charged ([Qdrant: Create a Cluster](https://qdrant.tech/documentation/cloud/create-cluster/)). If you do not want to add a card, skip this step for now. Nothing before [lesson 13](13-qdrant-vector-database.md) needs it.
+> **Watch out: a card is needed.** Qdrant's current docs say you must **add a credit card on the Billing Details screen to create a free cluster**, and that you will not be charged ([Qdrant: Create a Cluster](https://qdrant.tech/documentation/cloud/create-cluster/)). If you do not want to add a card, skip this step for now. Nothing before [lesson 13](13-qdrant-vector-database.md) needs it.
 
 There is a second reason to wait. An unused free cluster is **suspended after 1 week and deleted after 4 weeks** of inactivity. If you create it today and reach the RAG lessons next month, it may be gone.
 

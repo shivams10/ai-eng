@@ -14,6 +14,7 @@ Prompt chaining means splitting one big task into small steps. Each step gets it
 - When *not* to chain
 
 ## What prompt chaining is
+
 So far, each lesson used one prompt and got one output. Work in a company is rarely that small. A resume checker, for example, has to read a resume, extract skills, compare them with a job description and give a score.
 
 There are two ways to handle a big task. Think of building a house.
@@ -25,6 +26,7 @@ There are two ways to handle a big task. Think of building a house.
 Way 2 is **prompt chaining**: one prompt does one job, and its answer is used in a later prompt, until you reach the final answer.
 
 ## The resume example as a chain
+
 A **JD** (job description) is the text that lists what a job needs.
 
 ```mermaid
@@ -50,6 +52,7 @@ Each step receives only what it needs. Step 3 never sees the full resume.
 Step 4 needs no LLM. "Is the score above 60?" is an exact rule, and a normal `if` in Python is free, instant and never wrong. Use LLM calls for language, and code for rules and maths. Also, for a real hiring tool, let a person review rejections.
 
 ## Why not one big prompt?
+
 ### 1. Debugging
 
 **Debugging** means finding and fixing the cause of a wrong result. This is the main reason to use a chain.
@@ -67,9 +70,11 @@ With one giant prompt you see only "30", and any of these could be the cause. Wi
 The house version: if one person bought the land, drew the plan and built everything, and the house is bad, what exactly do you blame them for? With separate specialists you can check each person's work.
 
 ### 2. Modularity
+
 **Modularity** means the system is made of separate parts that can be changed separately. If step 3 has a bug, you change only the prompt or function of step 3. The steps that work stay untouched, so you don't break them by accident.
 
 ### 3. Different models for different steps
+
 Companies pay per token, and a strong model costs more per token whether it does hard or easy work. In one giant prompt, one model does everything. In a chain you can choose:
 
 | Step | Difficulty | Model |
@@ -81,9 +86,11 @@ Companies pay per token, and a strong model costs more per token whether it does
 It is like asking for help at college. Ask the top student your hard doubts. To find the best golgappas nearby, ask anyone. Don't spend the expert's time on it.
 
 ### 4. Re-run and improve one step
+
 If extraction is weak, you can run only that step again and again while you improve its prompt. The rest of the chain does not have to run.
 
 ## Chaining vs ReAct
+
 Both pass results from one step to the next, so they look alike. The difference is **who decides the steps**.
 
 | | Prompt chaining | ReAct |
@@ -98,6 +105,7 @@ Both pass results from one step to the next, so they look alike. The difference 
 > **Going deeper:** Anthropic uses the words **workflow** for systems where the steps follow fixed code paths, and **agent** for systems where the LLM directs its own steps ([Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)). Prompt chaining is a workflow. Their advice is to find the simplest solution that works and add complexity only when needed.
 
 ## Building it: a first version
+
 Start with a simple design in one file, `chain.py`:
 
 - `RESUME` and `JD` are plain text in the file. The made-up candidate is Rahul Sharma, a developer with 3 years of experience.
@@ -108,6 +116,7 @@ Start with a simple design in one file, `chain.py`:
 One good line for the extraction prompts is "Do not invent any skills by yourself". Without it, the model may add skills that usually go together, such as AWS next to Docker.
 
 ### A common bug, step by step
+
 Suppose the first run fails: step 3 replies "please provide the job description and the candidate's details". This is how to find the cause:
 
 1. Print a message at the start of each step. All three steps run.
@@ -134,6 +143,7 @@ Python gives no error here. The model simply receives the text `{RESUME}`. This 
 > **Common misconception:** If a value does not reach the prompt, it must be because Python functions cannot see global variables (variables defined outside any function). In fact, Python functions *can* read global variables. The only cause here is the missing `f`. Passing values as parameters is still the better style, because each step then shows clearly what it needs ([Python FAQ](https://docs.python.org/3/faq/programming.html#what-are-the-rules-for-local-and-global-variables-in-python)).
 
 ### Improving one step
+
 In a test run after the fix, the chain worked, but the comparison was confusing: Git was listed as "non-matching" although Rahul knows Git. The extraction steps were also returning extra sentences.
 
 The repair did not touch step 3. It added an output format to steps 1 and 2: "Return only comma-separated skills, no other filler information". The next result was clear:

@@ -15,42 +15,38 @@ An LLM normally replies with a paragraph. That is fine for a person, but in real
 
 ## The problem: text is for humans
 
-* to*
-
 Until now you sent a string (text), received a string, printed it and read it yourself. That works when a human is at the end.
 
-In a company, he says, about 90% of the time the output goes into **other code**. An AI system may run a million times a day, and nobody reads a million paragraphs. Some program, in Java, Go, JavaScript or anything else, reads the reply and decides what to do next.
+In a company, most of the time (perhaps 90%) the output goes into **other code**. An AI system may run a million times a day, and nobody reads a million paragraphs. Some program, in Java, Go, JavaScript or anything else, reads the reply and decides what to do next.
 
-### His example: a customer complaint
+### Example: a customer complaint
 
 A customer writes an email:
 
-> Hi, my name is Pratyush and I bought an iPhone from your store. It stopped working. Please contact me at abc@gmail.com. Regards, Pratyush, 82155...
+> Hi, my name is Aman and I bought an iPhone from your store. It stopped working. Please contact me at abc@gmail.com. Regards, Aman, 82155...
 
 You need four things: name, email, phone and issue. A human finds them in seconds. An LLM finds them too, but replies like this:
 
 ```text
 Sure, let me help you with this!
-**Name:** Pratyush
+**Name:** Aman
 **Phone number** is 82155
 Email is abc@gmail.com. The issue is about electronics.
 ```
 
-The information is there, but imagine writing code to pull it out. You would search for "Name", skip the stars, skip the colon or perhaps "is", and find where the value ends. Picking text apart like this is called **parsing**. And next time the model may say "Customer: Pratyush", and your code breaks.
+The information is there, but imagine writing code to pull it out. You would search for "Name", skip the stars, skip the colon or perhaps "is", and find where the value ends. Picking text apart like this is called **parsing**. And next time the model may say "Customer: Aman", and your code breaks.
 
-He shows this live. The reply begins with "Here is the personal information", with one star before each name. When he raises the temperature and runs it again, there are two stars before and after. Same prompt, different shape.
+You can see this by running the same prompt twice. One reply may begin with "Here is the personal information" and put one star before each label. At a higher temperature, the next reply may put two stars before and after. Same prompt, different shape.
 
-**His warning:** the developer who has to use your output will be angry with you, and will spend more than half their time on parsing.
+The developer who has to use your output will not thank you for this. Much of their time will go into parsing.
 
 ### The watchman
 
-**
-
-A watchman notes every visitor. He can write in two ways:
+A watchman notes every visitor. There are two ways to write it down:
 
 | Unstructured | Structured |
 |---|---|
-| "Pratyush came at 2 in the afternoon in a car with number DL..." | Name: Pratyush<br>Number plate: DL XE 7338 |
+| "Aman came at 2 in the afternoon in a car with number DL..." | Name: Aman<br>Number plate: DL XE 7338 |
 | Every line is different | Every line has the same shape |
 | The boss must read 100 stories | The boss can scan 100 rows |
 
@@ -58,13 +54,11 @@ The second one is **structured output**: every entry has the same labelled parts
 
 ## JSON
 
-**
-
 **JSON** stands for JavaScript Object Notation. It was not invented for LLMs. Computers in different cities, running different languages, have long needed a shared way to exchange data, and JSON became the common choice.
 
 ```json
 {
-  "name": "Pratyush",
+  "name": "Aman",
   "email": "abc@gmail.com",
   "phone": "82155",
   "issue": "electronics"
@@ -81,13 +75,11 @@ The rules:
 
 Why it works so well: people can read it, and every popular language has a ready library for it. Instead of hunting through a paragraph, the next program asks for `phone` and gets it.
 
-You may hear "JSON file", as he says too. JSON is a text *format*. It can be in a file, but here it is simply a string in the LLM's reply.
+You may hear people say "JSON file". JSON is a text *format*. It can be in a file, but here it is simply a string in the LLM's reply.
 
-> **Correction: keep phone numbers as text.** He suggests storing the phone number as a number (int). In practice, use a string. A number cannot start with 0 and cannot contain `+91` or spaces. With an `int` field, Pydantic turns `"09876543210"` into `9876543210`, losing the zero, and rejects `"+91 98765"` completely (I tested both). Simple rule: if you will never do arithmetic with it, it is text. This applies to PIN codes and ID numbers too.
+> **Watch out: keep phone numbers as text.** It is tempting to store a phone number as a number (`int`). Use a string instead. A number cannot start with 0 and cannot contain `+91` or spaces. With an `int` field, Pydantic turns `"09876543210"` into `9876543210`, losing the zero, and rejects `"+91 98765"` completely. Simple rule: if you will never do arithmetic with it, it is text. This applies to PIN codes and ID numbers too.
 
 ## Pydantic: describe what you want
-
-**
 
 How do you tell a program "I need exactly these fields, and nothing else"? With **Pydantic**, a Python library that describes data and checks it.
 
@@ -110,9 +102,7 @@ The customer may also write their father's name, their address or their Aadhaar 
 
 ### Schema: the same description, for the LLM
 
-**
-
-The LLM cannot see your Python class. So we turn the class into a **schema**, which is a written description of the shape of the data. He calls it a framework.
+The LLM cannot see your Python class. So we turn the class into a **schema**, which is a written description of the shape of the data.
 
 ```python
 import json
@@ -159,8 +149,6 @@ It says: an object with three text properties, all required. Think of a blank fo
 
 ## Asking the LLM for JSON
 
-**
-
 Two things are needed **together**.
 
 **1. Turn on JSON mode** with the `response_format` parameter:
@@ -197,11 +185,9 @@ flowchart LR
     H -->|"Ticket(**data)"| I[Checked Ticket object]
 ```
 
-> **Correction: JSON mode does not guarantee your schema.** He says this system ensures that the output is JSON *and* follows your schema. Only the first part comes from JSON mode. Groq's documentation states that JSON Object Mode gives valid JSON syntax but does **not** enforce a schema, and can sometimes fail with an error ([Structured Outputs: JSON Object Mode](https://console.groq.com/docs/structured-outputs#json-object-mode)). The model follows your schema only because you asked in the prompt. It usually does, but it can miss a field or rename one. The real check happens at the end, in `Ticket(**data)`, which raises an error if something is wrong.
+> **Common misconception:** JSON mode ensures that the output is JSON *and* follows your schema. In fact only the first part comes from JSON mode. Groq's documentation states that JSON Object Mode gives valid JSON syntax but does **not** enforce a schema, and can sometimes fail with an error ([Structured Outputs: JSON Object Mode](https://console.groq.com/docs/structured-outputs#json-object-mode)). The model follows your schema only because you asked in the prompt. It usually does, but it can miss a field or rename one. The real check happens at the end, in `Ticket(**data)`, which raises an error if something is wrong.
 
 ## Reading the JSON in Python
-
-**
 
 The reply *looks* like a dictionary, but it is still a string. Two steps make it useful:
 
@@ -216,7 +202,7 @@ class Ticket(BaseModel):
     issue: str
 
 # Pretend this text came back from the LLM
-raw_json = '{"name": "Pratyush", "email": "abc@gmail.com", "issue": "iPhone not working"}'
+raw_json = '{"name": "Aman", "email": "abc@gmail.com", "issue": "iPhone not working"}'
 
 data = json.loads(raw_json)  # text -> Python dictionary
 print(type(raw_json).__name__, "->", type(data).__name__)
@@ -235,27 +221,25 @@ abc@gmail.com
 ```
 
 - `json.loads` means "load from string". It turns JSON text into a Python dictionary.
-- `Ticket(**data)`: the `**` opens the dictionary and passes each pair as a named argument, the same as writing `Ticket(name="Pratyush", email="abc@gmail.com", issue="...")`. Pydantic checks every field at this moment.
+- `Ticket(**data)`: the `**` opens the dictionary and passes each pair as a named argument, the same as writing `Ticket(name="Aman", email="abc@gmail.com", issue="...")`. Pydantic checks every field at this moment.
 
-On the board he writes `data_file.phone` straight after loading the JSON. In Python, a dictionary needs square brackets: `data["phone"]`. The dot style works only after you create the Pydantic object, and that is what his real code does.
+A dictionary needs square brackets: `data["email"]`. The dot style, `ticket.email`, works only after you create the Pydantic object.
 
-**Going deeper:** `Ticket.model_validate_json(raw_json)` does both steps in one line.
+**A shortcut:** `Ticket.model_validate_json(raw_json)` does both steps in one line.
 
-## Two errors he meets, and what they teach
-
-**
+## Two common errors, and what they teach
 
 **Error 1:** `type object 'Ticket' has no attribute 'model_json_schema'`
 
-He wrote `class Ticket:` and forgot `(BaseModel)`. He had imported `BaseModel` but never used it. Without it, the class has none of Pydantic's methods.
+This appears when you write `class Ticket:` and forget `(BaseModel)`. Importing `BaseModel` is not enough; the class must inherit from it. Without it, the class has none of Pydantic's methods.
 
 **Error 2:** the messages must contain the word "json" in some form
 
-JSON mode was on, but his prompt never said "JSON". The API refuses that combination. He explains the two parts well: the parameter tells the *API*, and the prompt tells the *model*. You need both.
+This appears when JSON mode is on but the prompt never says "JSON". The API refuses that combination. The parameter tells the *API*, and the prompt tells the *model*. You need both.
 
 ## Full example
 
-Based on his `json_pydantic.py`, with error handling added.
+This program, `json_pydantic.py`, puts all the steps together and adds error handling.
 
 ```python
 import json
@@ -288,7 +272,7 @@ Return only JSON that matches this schema:
 
 # 3. A messy customer message, with details we did not ask for
 text = (
-    "Hello, my name is Pratyush. I had a bad day yesterday. I have an iPhone "
+    "Hello, my name is Aman. I had a bad day yesterday. I have an iPhone "
     "which is not working at all. My address is Delhi. My email is abc@gmail.com."
 )
 
@@ -321,19 +305,21 @@ Install with `uv add groq python-dotenv pydantic`.
 Sample output (an illustration, not a real run):
 
 ```text
-Raw reply: {"name": "Pratyush", "email": "abc@gmail.com", "issue": "iPhone is not working at all"}
-Name:  Pratyush
+Raw reply: {"name": "Aman", "email": "abc@gmail.com", "issue": "iPhone is not working at all"}
+Name:  Aman
 Email: abc@gmail.com
 Issue: iPhone is not working at all
 ```
 
-The address and the bad day are gone, because `Ticket` has no field for them. In the video he adds a line about a break-up to the complaint, and it is ignored in the same way.
+The address and the bad day are gone, because `Ticket` has no field for them. Any other personal detail in the complaint would be ignored in the same way.
 
-Differences from his code: `temperature=0` (his description recommends it for extraction, but his code does not set it), `json.dumps` so that the schema is sent as real JSON, and the `try` block.
+Three details in the code:
+
+- `temperature=0`, because extraction has one right answer.
+- `json.dumps(...)` sends the schema as real JSON. Without it, the f-string would insert a Python dictionary with single quotes.
+- The `try` block catches a reply that is not JSON or does not fit `Ticket`.
 
 ## Going further
-
-**Going deeper:** The video description mentions `Literal` types and validation errors, but they are not shown in the video.
 
 ### Limit the allowed values
 
@@ -350,11 +336,11 @@ class Ticket(BaseModel):
     category: Literal["electronics", "food", "other"]
 
 answers = {
-    "good": '{"name": "Pratyush", "email": null, "category": "electronics"}',
-    "extra field": '{"name": "Pratyush", "email": null, "category": "food", "city": "Delhi"}',
-    "missing field": '{"name": "Pratyush", "category": "food"}',
-    "value not allowed": '{"name": "Pratyush", "email": null, "category": "mobile"}',
-    "not JSON": 'Sure! Here is the data: {"name": "Pratyush"}',
+    "good": '{"name": "Aman", "email": null, "category": "electronics"}',
+    "extra field": '{"name": "Aman", "email": null, "category": "food", "city": "Delhi"}',
+    "missing field": '{"name": "Aman", "category": "food"}',
+    "value not allowed": '{"name": "Aman", "email": null, "category": "mobile"}',
+    "not JSON": 'Sure! Here is the data: {"name": "Aman"}',
 }
 
 for label, text in answers.items():
@@ -368,8 +354,8 @@ for label, text in answers.items():
 Real output:
 
 ```text
-good: OK -> name='Pratyush' email=None category='electronics'
-extra field: OK -> name='Pratyush' email=None category='food'
+good: OK -> name='Aman' email=None category='electronics'
+extra field: OK -> name='Aman' email=None category='food'
 missing field: REJECTED -> ('email',) Field required
 value not allowed: REJECTED -> ('category',) Input should be 'electronics', 'food' or 'other'
 not JSON: REJECTED -> () Invalid JSON: expected value at line 1 column 1
@@ -383,7 +369,7 @@ Also know the limit of this check. Pydantic tests the *shape*, not the *truth*. 
 
 Newer models support **Structured Outputs**. You send the schema as a parameter, and with `strict: True` the model cannot produce anything that breaks it. On Groq this works on a few models, including `openai/gpt-oss-120b` ([docs](https://console.groq.com/docs/structured-outputs)).
 
-| | JSON mode (this video) | Structured Outputs, strict |
+| | JSON mode | Structured Outputs, strict |
 |---|---|---|
 | Setting | `{"type": "json_object"}` | `{"type": "json_schema", ...}` |
 | Valid JSON | Usually; sometimes an error | Always |
@@ -437,9 +423,7 @@ Strict mode has two rules: every field must be required (write "optional" as `st
 
 Learn JSON mode first, because it works everywhere. Use strict mode when your model supports it.
 
-## His homework: a resume checker
-
-* and*
+## Project idea: a resume checker
 
 Build a small tool for an HR person:
 
@@ -448,7 +432,7 @@ Build a small tool for an HR person:
 3. Extract the same fields from the resume, using what you learned here.
 4. Compare the two and give a match percentage, such as 82% (call the person) or 38% (do not).
 
-He builds it in the next video. **Extra advice:** let the LLM only *extract* the fields, and calculate the percentage in normal Python. LLMs are unreliable at arithmetic ([lesson 17](17-why-llms-fail-at-maths.md)), and you can explain a score your own code calculated. A real hiring decision should also have a human in it.
+**Advice:** let the LLM only *extract* the fields, and calculate the percentage in normal Python. LLMs are unreliable at arithmetic ([lesson 17](17-why-llms-fail-at-maths.md)), and you can explain a score your own code calculated. A real hiring decision should also have a human in it.
 
 ## Common mistakes
 
@@ -464,8 +448,6 @@ He builds it in the next video. **Extra advice:** let the LLM only *extract* the
 | Output limit too small | JSON cut in the middle, cannot be read | Check `finish_reason` ([lesson 4](04-tokens-explained.md)) |
 
 ## Interview questions
-
-He does not list interview questions in this video. The first three follow directly from what he teaches; the rest are mine.
 
 **1. Why do we need structured output from an LLM?**
 Because in most products another program reads the answer. Free text changes shape every time, so parsing it is slow and breaks easily. A fixed format such as JSON lets the next program read each field directly.
@@ -505,7 +487,7 @@ The recipe: **class → schema → system prompt + JSON mode → `json.loads` �
 ## Practice
 
 1. Add `phone: str | None` and `city: str | None` to `Ticket`. Test one message that has them and one that does not.
-2. Cause both of his errors on purpose: remove `(BaseModel)`, then remove the word "JSON" from the prompt. Read the messages.
+2. Cause both common errors on purpose: remove `(BaseModel)`, then remove the word "JSON" from the prompt. Read the messages.
 3. Make a `Recipe` class with `title: str`, `minutes: int` and `ingredients: list[str]`, and extract it from a recipe paragraph.
 4. Write a retry: if validation fails, send the error back to the model and try again, at most two more times.
 

@@ -76,8 +76,8 @@ Suppose the company buys access to one LLM. Without a system role, everybody get
 
 ```
                       +-- system: "You are a senior architect"  -> design and security advice
- one model ----------+-- system: "You are a junior developer"  -> fixes the bug in the code
- (same API)          +-- system: "You are a tester"            -> finds ways to break it
+ one model -----------+-- system: "You are a junior developer"  -> fixes the bug in the code
+ (same API)           +-- system: "You are a tester"            -> finds ways to break it
 ```
 
 Ask all three about the same problem. The "architect" warns about a security hole or a crash under heavy load. The "junior developer" says the array index is off by one. Later, in multi-agent systems ([lesson 22](22-multi-agent-systems.md)), this idea becomes very important.
@@ -177,7 +177,7 @@ Without further instructions, the model tends to give a long list of names. Addi
 
 > **Common misconception:** temperature is 0 if you do not pass it. In fact the default is 1. Groq's documentation says: optional, **defaults to 1**, range 0 to 2 ([API reference](https://console.groq.com/docs/api-reference)).
 >
-> This changes how to read the table. "Savor" (nothing passed) and "Tastio" (`temperature=1`) came from the *same* temperature. The difference came from ordinary randomness, not from raising the temperature. If you want temperature 0, you must write `temperature=0`.
+> This changes how to read the table. "Savor" (nothing passed) and "Tastio" (`temperature=1`) came from the *same* temperature. The difference came from ordinary randomness, and from a small change in the prompt ("suggest only one name" was added in between), not from raising the temperature. If you want temperature 0, you must write `temperature=0`.
 
 ### Which value should you use?
 

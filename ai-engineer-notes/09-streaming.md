@@ -13,6 +13,7 @@
 - How to build a small streaming chatbot with memory, first-token time and token counts
 
 ## What streaming is
+
 Ask ChatGPT to "explain the internet". The answer does not appear all at once. It grows on the screen, piece by piece. Very short answers arrive so quickly that you don't notice, but with 50 lines of code it is easy to see.
 
 Two comparisons:
@@ -25,6 +26,7 @@ Each small part is a **chunk**, which simply means "piece".
 > **Common misconception:** A chunk is about one line of text. In fact, LLM chunks are usually much smaller, often one token or a few characters. Groq's documentation calls them "deltas", meaning only the new part since the last piece ([Groq text chat docs](https://console.groq.com/docs/text-chat)). Don't rely on any chunk size in your code: a chunk can end in the middle of a word.
 
 ## The `stream` setting
+
 | | `stream=False` (default) | `stream=True` |
 |---|---|---|
 | What the API does | Writes the full answer, then sends it once | Sends each piece as soon as it is ready |
@@ -33,6 +35,7 @@ Each small part is a **chunk**, which simply means "piece".
 | Total time | About the same | About the same |
 
 ## Why use it: the restaurant example
+
 You order three dishes. The kitchen works on all of them at the same time:
 
 | Dish | Ready after |
@@ -65,6 +68,7 @@ There are names for these two times:
 Usability research gives useful limits: about 1 second keeps a person's flow of thought, and about 10 seconds is the limit for keeping their attention ([Nielsen Norman Group](https://www.nngroup.com/articles/response-times-3-important-limits/)).
 
 ## When to use it, and when not
+
 If streaming is so good, why is it off by default? Because the reader is not always a person.
 
 | Who reads the output? | Stream? | Examples |
@@ -73,6 +77,7 @@ If streaming is so good, why is it off by default? Because the reader is not alw
 | Another piece of code | No | JSON for a resume parser, a label for a router |
 
 ### Why JSON and streaming don't mix
+
 Say the full answer is:
 
 ```json
@@ -111,6 +116,7 @@ The rule for beginners is simple: don't stream when code reads the output. The p
 > **Common misconception:** User experience is the only reason to stream. In fact, it is the main reason, but there are others. For long answers, a connection that stays silent for minutes can be cut off, and streaming keeps it active. Anthropic's SDK requires streaming for very long outputs for this reason ([Anthropic streaming docs](https://platform.claude.com/docs/en/build-with-claude/streaming)). Streaming also lets a user press Stop on a wrong answer, and lets a voice bot start speaking the first sentence early.
 
 ## The code
+
 Start from the program in [Lesson 2](02-first-llm-call.md) and use the prompt "Explain how internet works", because a long answer makes the effect visible.
 
 ### Without streaming
@@ -124,6 +130,7 @@ print(response.choices[0].message.content)
 ```
 
 ### With streaming
+
 ```python
 stream = client.chat.completions.create(model=model, messages=messages, stream=True)
 

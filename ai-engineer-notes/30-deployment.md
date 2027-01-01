@@ -11,7 +11,7 @@
 - Why an AI app is a chef and a normal app is a vending machine
 - Rate limits on both sides: yours and the LLM provider's
 - How to protect your keys and your bill
-- How to build a small production-style API, safe rollouts, and free places to deploy
+- How to build a small production-style API, release changes safely and deploy for free
 
 ## What is deployment?
 
@@ -26,7 +26,7 @@ When you code, your app runs at `localhost` on your laptop. That has four proble
 
 **CPU cores** decide how many things can run at the same time. **RAM** is the working memory. If streaming a film takes 25% of your CPU, your laptop cannot serve it to 200,000 people.
 
-So you use a bigger computer, called a **server**. Google, Amazon, Microsoft and Akamai keep many of them in buildings called **data centres** and rent them out. This is **cloud computing**.
+So you use a bigger computer, called a **server**. Google, Amazon and Microsoft keep many of them in buildings called **data centres** and rent them out. This is **cloud computing**.
 
 In short: Ctrl + C your code from the laptop, Ctrl + V it on Google's "big laptop", and run it there.
 

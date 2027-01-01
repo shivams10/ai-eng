@@ -4,7 +4,7 @@
 
 In September 2026 OpenAI announced its model GPT-6 Astra with a score of **99.9%** on a test called ARC-AGI-3. The test maker's own page also shows **62.7%** for the same model. Both numbers are real. They come from two different **harnesses**, meaning two different setups around the model.
 
-So two different scores do not mean that someone is lying. But quoting only one of them, without saying which setup it came from, misleads people.
+So two different scores do not mean that someone is lying. But quoting only one of them, without saying which setup it came from, can mislead people.
 
 The scores will go out of date. The lasting skill is to ask, for any benchmark number: which setup, which test set, measured how, and by whom?
 
@@ -77,7 +77,7 @@ A **harness** is all the code around a model that turns it into something you ca
    the benchmark scores ALL of this
 ```
 
-So a score belongs to a *model plus harness*, not to the model alone. Two lessons follow:
+So a score belongs to a *model plus harness*, not to the model alone. Two things follow:
 
 - **When you read scores:** two models measured in different harnesses cannot be compared directly.
 - **When you build agents:** improving memory and context can help as much as changing the model. [OpenAI reported this](https://openai.com/index/how-two-settings-tripled-our-arc-agi-3-scores/) for an earlier model, GPT-5.6 Sol, on the public games. Keeping its reasoning and adding compaction raised it from 13.3% to 38.3%, with the same model.
@@ -88,13 +88,13 @@ What the primary sources show:
 
 - [ARC Prize](https://arcprize.org/blog/astra) published both numbers itself and calls both state of the art.
 - [OpenAI's launch page](https://openai.com/index/gpt-6-astra/) shows 99.9%, with a footnote saying Astra ran with OpenAI's own harness, "which changes two settings to better match real-world performance".
-- The same table lists Claude Opus 5 at 30.2%. That score came from the Standard harness, and the table's footnote does not say so.
+- The same table lists Claude Opus 5 at 30.2%. That score came from the [Standard harness](https://arcprize.org/results/anthropic-claude-opus-5), and the table's footnote does not say so.
 
 So the number is real and its setup is disclosed, but the comparison in the table is not like for like. Whether the footnote is clear enough is a judgement you can make yourself.
 
 ## Why some models have missing scores
 
-Anthropic's models show three reasons why a table can have gaps.
+Anthropic's models around September 2026 show how a results table can come to have gaps.
 
 **Claude Opus 5** scored **30.2%** in the Standard harness, at high effort, and has no Provider Adapter score. Its results are dated July 2026. ARC Prize announced only in September that it would report both harnesses from then on.
 
@@ -104,9 +104,9 @@ Anthropic's models show three reasons why a table can have gaps.
 
 An empty cell means "no published result". It does not mean zero, and it does not mean the model failed.
 
-## How do humans score 100%?
+## What does "humans score 100%" mean?
 
-The score is not "percent of games finished" or accuracy. It is called **RHAE** (Relative Human Action Efficiency), and it asks how many *actions* you needed compared with a human:
+ARC Prize sets the human score at 100%. To see what that means, look at how the score is worked out. The score is not "percent of games finished" or accuracy. It is called **RHAE** (Relative Human Action Efficiency), and it asks how many *actions* you needed compared with a human:
 
 ```
 level score = (human actions / AI actions)²      capped at 1.15

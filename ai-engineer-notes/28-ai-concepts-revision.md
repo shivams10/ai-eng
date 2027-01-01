@@ -49,7 +49,7 @@ It is **not a truth machine**. It does not look up whether 2 + 2 is 4. It gives 
 - **User:** the message you send.
 - **Assistant:** the model's own earlier replies.
 
-Suppose you ask "What is today's date?" and then "What happened on this day?". The second question only makes sense with the first. That earlier conversation is called **context**. The maximum amount that fits is the **context window**. For example, Claude Opus 5.5 has a window of 1 million tokens. Even so, a very long chat can make a model forget the beginning.
+Suppose you ask "What is today's date?" and then "What happened on this day?". The second question only makes sense with the first. That earlier conversation is called **context**. The maximum amount that fits is the **context window**. For example, Claude Opus 5.6 has a window of 1 million tokens. Even so, a very long chat can make a model forget the beginning.
 
 > **Common misconception:** The assistant role is how the model "remembers". In fact, the model remembers nothing between calls. **Your code** stores the chat and sends all of it again each time. The assistant role only labels which of those messages came from the model. ([Claude docs: context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows))
 
@@ -111,7 +111,7 @@ ReAct and agent do not mean the same thing. ReAct (reason + act) is the most com
 
 Streaming sends the answer piece by piece. The total time stays the same, but the user is not left waiting in front of an empty screen.
 
-An airport story shows why this helps. Passengers complained about waiting 8 to 10 minutes for their bags, so the airport made the walk to the baggage belt longer. The bags took just as long, but the complaints stopped, because walking feels better than standing still.
+An airport story shows why this helps. Passengers at one airport complained about waiting 8 to 10 minutes for their bags, so the airport made the walk to the baggage belt longer. The bags took just as long, but the complaints stopped, because walking feels better than standing still.
 
 > **Going deeper:** The story is usually told about Houston airport and was in a New York Times article. The details have never been confirmed, so use it as an illustration.
 

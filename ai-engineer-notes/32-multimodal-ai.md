@@ -75,7 +75,7 @@ How many numbers is one image? For 224 × 224 pixels:
 
 The training is like teaching a child. Show many pictures. A right answer earns a chocolate, and a wrong answer gets a scolding.
 
-> **Common misconception:** This is reinforcement learning, and all machine learning works this way. In fact, reinforcement learning (learning from rewards) is only **one** kind. Learning from pictures with the right label is **supervised learning**. Many vision encoders, such as CLIP, learn by **matching pictures with their captions**. CLIP used 400 million image and text pairs. ([CLIP paper](https://arxiv.org/abs/2103.00020)) The idea of "guess, compare with the right answer, improve" is still a fair picture of training.
+> **Common misconception:** Training a vision encoder is reinforcement learning, and all machine learning works this way. In fact, reinforcement learning (learning from rewards) is only **one** kind. Learning from pictures with the right label is **supervised learning**. Many vision encoders, such as CLIP, learn by **matching pictures with their captions**. CLIP used 400 million image and text pairs. ([CLIP paper](https://arxiv.org/abs/2103.00020)) The idea of "guess, compare with the right answer, improve" is still a fair picture of training.
 
 > **Common misconception:** The encoder produces **text** that describes the image, and this text goes to the LLM. In fact, in common designs such as LLaVA, it produces **embeddings** (lists of numbers). A small connecting layer turns them into a form the LLM can read, next to your text tokens. ([LLaVA-1.5 paper](https://arxiv.org/html/2310.03744)) Why it matters: a text description loses detail, while embeddings keep much more. Remember the main idea: only numbers reach the LLM.
 

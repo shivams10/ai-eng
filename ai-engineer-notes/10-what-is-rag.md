@@ -35,7 +35,7 @@ Giving a confident answer that is not true is called **hallucination**. It happe
 
 ChatGPT came out in 2022 and could write a binary search or explain a bug, so companies wanted to use it at work. Then people asked it, "Why is *our* service failing?" and got confident nonsense.
 
-Take a company such as Amazon or Akamai. You can see Amazon's website, but you cannot see how it is built inside. Only Amazon's own documents and employees know that. No public model was trained on it, so no public model can answer.
+Take a company such as Amazon. You can see Amazon's website, but you cannot see how it is built inside. Only Amazon's own documents and employees know that. No public model was trained on it, so no public model can answer.
 
 > **Common misconception:** RAG was invented after ChatGPT was launched. In fact, the name comes from a 2020 research paper, [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401) by Patrick Lewis and others, more than two years before ChatGPT. That paper already searched Wikipedia with vectors, not with keywords. The keyword version you build in this lesson is a simple way to learn the idea, not the first RAG in history.
 

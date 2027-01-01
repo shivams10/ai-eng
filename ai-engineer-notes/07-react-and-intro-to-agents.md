@@ -14,6 +14,7 @@ An LLM on its own only knows what was in its training data, so it cannot tell yo
 - How modern agents do the same thing with built-in tool calling
 
 ## ReAct is not React.js
+
 **React** is a JavaScript library for building web pages. **ReAct** in AI stands for **Reasoning + Acting**. They have nothing in common except the name.
 
 This lesson is the step from LLMs to agents:
@@ -25,6 +26,7 @@ This lesson is the step from LLMs to agents:
 | Example | "How do I book a flight?" | "Find me a flight to Dubai" |
 
 ## The first problem: the model is stuck in the past
+
 An LLM learns from a huge amount of text collected up to some date. It can answer "How do you play cricket?" because that was in the text.
 
 Now ask: "What is the temperature in Indore today?" The model's data was collected before today, so the answer cannot be in it. The same goes for today's hotel price in Dubai, or who won today's match.
@@ -40,6 +42,7 @@ Now ask: "What is the temperature in Indore today?" The model's data was collect
 > **Common misconception:** A model released on 21 July was trained on the whole internet up to 20 July. In fact, the gap is much longer. The last date a model has data for is its **knowledge cutoff**, and it is usually months before release, because training and testing take time. For example, GPT-5 was released on 7 August 2025 with a knowledge cutoff of 30 September 2024 ([OpenAI model page](https://developers.openai.com/api/docs/models/gpt-5), [release date](https://en.wikipedia.org/wiki/GPT-5)). Also, the training data is a large selection of text, not literally the entire internet.
 
 ## The fix: tools
+
 A **tool** is a function that the model can ask for. An **API** (Application Programming Interface) is a way for one program to ask another for something. A travel company's API, for example, is like a counter that says: "If you want hotel prices, ask me and I will tell you."
 
 So we give the model access to a weather API, a hotel API, a news API and so on. It now has two sources:
@@ -50,6 +53,7 @@ So we give the model access to a weather API, a hotel API, a news API and so on.
 The model never runs a tool itself. It only writes text that means "please run `get_price` with iPhone 17". **Your Python code** reads that, runs the function, and sends the result back. This is important for safety, because your code decides what really gets executed.
 
 ## The second problem: which tool, and when?
+
 With one tool there is nothing to decide. But think of a shopping company's support agent with these tools:
 
 `order_status` · `track_delivery` · `return_item` · `refund` · `search_product` · `update_address`
@@ -69,6 +73,7 @@ Could you write this with if-else? No, for three reasons:
 The decision has to be made **while running**, by something that understands language. That is the LLM's job.
 
 ## The ReAct loop
+
 Take this question:
 
 > I want to buy an iPhone 17. I have 5,000 rupees. If I buy it, how much money will I have left?
@@ -100,6 +105,7 @@ flowchart TD
 ```
 
 ### A second example: the Dubai trip
+
 "I want to go to Dubai, stay in a three-star hotel, and fly non-stop from Delhi. How much will it cost?"
 
 - Thought: find the hotel price → Action: hotel tool → Observation: price 1
@@ -112,6 +118,7 @@ You only supplied the list of tools. You never wrote "for Dubai questions, do ho
 > **Going deeper:** ReAct comes from a 2022 paper by Shunyu Yao and others ([arXiv 2210.03629](https://arxiv.org/abs/2210.03629)). Its main idea is that reasoning and acting help each other: reasoning plans and adjusts the actions, and actions bring in real facts, so the reasoning is less likely to drift into made-up information. The paper used a Wikipedia API as the tool for its question-answering tests.
 
 ## How do you add ReAct to a program?
+
 There is no special package to install. You need three things:
 
 1. **Tools:** ordinary Python functions.
@@ -121,6 +128,7 @@ There is no special package to install. You need three things:
 Writing "use ReAct" in the prompt is not enough. ReAct is only the *name* of the idea, so you have to spell out the steps.
 
 ### Part 1: the tools
+
 Real tools call APIs. For learning, two small functions are enough:
 
 - `get_product_price(product)` returns 1000 for iPhone 17, 500 for iPhone 15, and a "No price found" message for anything else.
@@ -129,6 +137,7 @@ Real tools call APIs. For learning, two small functions are enough:
 Both go into a dictionary, so the code can find a function by its name: `TOOLS["calculator"]`.
 
 ### Part 2: the system prompt
+
 The prompt contains:
 
 - **Role:** you are a shopping assistant.
@@ -143,6 +152,7 @@ Why two of these rules matter:
 - **"Show your Thought".** If the agent uses the calculator to find a price, the Thought tells you why, and you know which part of the prompt to fix.
 
 ### Part 3: the loop
+
 1. Start `messages` with the system prompt and the user's question.
 2. Call the LLM and print its reply.
 3. If the reply contains `Final Answer:`, stop.
@@ -172,6 +182,7 @@ Look at the roles. The model's own reply is added with the role `assistant`, and
 **Why wait 5 seconds between steps?** Each step is a separate LLM call. Many calls in quick succession hit the **rate limit**, the maximum number of requests your plan allows per minute. With a limit of 30 requests a minute, the safe gap is 60 / 30 = 2 seconds. With 10 a minute it is 6 seconds. Your own limits are on your Groq account's limits page.
 
 ## Reading the output
+
 Suppose the user asks: "I have 5000 rupees. What is the price of an iphone 17? and how much money will I have left?" With the tool price of 1000, a run goes like this:
 
 ```text

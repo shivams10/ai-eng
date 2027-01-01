@@ -18,7 +18,7 @@ Your RAG gives an answer. Is it right? And if it is wrong, **which part is to bl
 
 On LeetCode you submit a program and test cases tell you if it passed. A RAG needs test cases too, but pass or fail is not enough.
 
-His analogy: a student fails an exam. People assume the student is not clever. But maybe the student is very clever and the **teacher** gave them wrong notes. Or maybe they studied a maths book for a physics exam. "Failed" does not tell you whose fault it was.
+Imagine a student who fails an exam. People assume the student is not clever. But maybe the student is very clever and the **teacher** gave them wrong notes. Or maybe they studied a maths book for a physics exam. "Failed" does not tell you whose fault it was.
 
 | School | RAG |
 |---|---|
@@ -36,7 +36,7 @@ Knowledge base  -->  Retrieval (Qdrant)  -->  LLM  -->  Answer
  or out of date                             misreads or ignores it
 ```
 
-His example: the true answer is 12 days of leave, and the RAG says 15.
+Example: the true answer is 12 days of leave, and the RAG says 15.
 
 1. The knowledge base itself says 15. The best LLM in the world cannot fix that.
 2. You asked about leave, and retrieval returned a line about salary.
@@ -53,9 +53,9 @@ A **golden dataset** is a list of test questions with the correct answers. It is
 
 A human, or an LLM checked by a human, writes it after reading the source documents.
 
-**How many questions?** Enough to cover the knowledge base. Five may do for a tiny one. For his YouTube project he used around 30. A big knowledge base needs more, just as a hard LeetCode problem has more test cases than an easy one.
+**How many questions?** Enough to cover the knowledge base. Five may do for a tiny one, and around 30 is reasonable for a small project. A big knowledge base needs more, just as a hard LeetCode problem has more test cases than an easy one.
 
-> **Going deeper:** include questions whose answer is **not** in your documents. The correct response is "I don't know", and a RAG that invents an answer there is dangerous. Also include questions worded the way real users ask, with different words from the document.
+Include questions whose answer is **not** in your documents. The correct response is "I don't know", and a RAG that invents an answer there is dangerous. Also include questions worded the way real users ask, with different words from the document.
 
 ## Step 2: Check retrieval
 
@@ -71,7 +71,7 @@ precision  =  -----------------------------
                 all chunks retrieved
 ```
 
-His example. Question: "How many paid leaves do you get?" Qdrant returns:
+Example. Question: "How many paid leaves do you get?" Qdrant returns:
 
 1. 12 days of paid leave. → relevant
 2. Three additional days in some cases. → relevant
@@ -79,7 +79,7 @@ His example. Question: "How many paid leaves do you get?" Qdrant returns:
 
 Precision = 2 / 3 = **0.67**. Low precision means there is junk in the context.
 
-> **Correction:** He says precision means accuracy. They are different measures. *Accuracy* counts all correct decisions, including the junk that was correctly left out. *Precision* looks only at what was returned. Use the exact word in an interview.
+> **Common misconception:** Precision means accuracy. In fact, they are different measures. *Accuracy* counts all correct decisions, including the junk that was correctly left out. *Precision* looks only at what was returned. Use the exact word in an interview.
 
 ### Metric 2: Context recall
 
@@ -91,7 +91,7 @@ recall  =  ---------------------------------------
             all relevant chunks that exist
 ```
 
-His example. Question: "How many total leaves do I get?" The knowledge base has two relevant lines: 12 days of leave, and 3 days of sick leave. Qdrant returns only the first.
+Example. Question: "How many total leaves do I get?" The knowledge base has two relevant lines: 12 days of leave, and 3 days of sick leave. Qdrant returns only the first.
 
 - Precision = 1 / 1 = **1.0**. Everything returned was useful.
 - Recall = 1 / 2 = **0.5**. Half of what was needed is missing.
@@ -116,7 +116,7 @@ The LLM will say 12. The right answer is 12 + 3 = 15. Precision looked perfect, 
 > | R x R | 0.67 | (1/1 + 2/3) / 2 = 0.83 |
 > | x R R | 0.67 | (1/2 + 2/3) / 2 = 0.58 |
 >
-> So a score from his code and a score from Ragas with the same name are not comparable. ([Ragas docs](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/context_precision/))
+> So a simple precision score and a Ragas score with the same name are not comparable. ([Ragas docs](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/context_precision/))
 
 ## Step 3: Check the LLM's answer
 
@@ -157,7 +157,7 @@ Suppose the truth is 12 days.
 
 Row 3 is the student who wrote "Newton has four laws" because the teacher taught four. Loyal to the teacher, zero marks.
 
-Row 4 looks good but is a warning. The model used its own memory. Today it was right; on a question about your private policy it has nothing correct to remember. He tells you to stop this behaviour even when the answer is right.
+Row 4 looks good but is a warning. The model used its own memory. Today it was right; on a question about your private policy it has nothing correct to remember. Stop this behaviour even when the answer is right.
 
 ### Metric 5: Answer relevancy
 
@@ -171,7 +171,7 @@ Relevancy does not check facts. "Promotions happen in July" is fully relevant an
 
 Two settings control retrieval: **top-k**, how many chunks you ask for, and the **score threshold**, the minimum similarity a chunk must have.
 
-| Low metric | Meaning | His fixes |
+| Low metric | Meaning | What to try |
 |---|---|---|
 | Precision | Too much junk returned | Reduce top-k, or **raise** the threshold |
 | Recall | Needed chunks are missing | Increase top-k, or **lower** the threshold |
@@ -181,33 +181,33 @@ Two settings control retrieval: **top-k**, how many chunks you ask for, and the 
 
 Precision and recall pull against each other. Asking for 10 chunks when only 2 lines exist gives you those 2 plus 8 lines of junk (precision 0.2). Asking for 1 chunk when 2 are needed loses one (recall 0.5).
 
-> **Correction:** While summarising at he says to lower the threshold for low precision, and lower it for low recall too. The first is a slip of the tongue. A minute earlier he gives the right advice: for low precision, **add or raise** the threshold so that weak matches are dropped.
+> **Watch out:** the threshold moves in opposite directions. For low precision, **add or raise** it so that weak matches are dropped. For low recall, lower it so that more chunks get through.
 
-> **Going deeper:** if changing top-k and the threshold does not help, look at the chunking (Lesson 15), try a better embedding model, add filters (Lesson 14), or add a *reranker*, a second model that re-sorts the retrieved chunks. For faithfulness, "do not hallucinate" alone is a weak instruction. It works better to say exactly what to do: "Use only the context. If the answer is not there, say you don't know."
+If changing top-k and the threshold does not help, look at the chunking (Lesson 15), try a better embedding model, add filters (Lesson 14), or add a *reranker*, a second model that re-sorts the retrieved chunks. For faithfulness, "do not hallucinate" alone is a weak instruction. It works better to say exactly what to do: "Use only the context. If the answer is not there, say you don't know."
 
-## His code, step by step
+## What an evaluation script contains
 
-The file `rag_evalu.py` is about 1,000 lines, mostly because of spacing. He says openly that Claude wrote it and that he did not type a line. His point: writing code is now the easy part; knowing **what** to build and **whether it works** is the skill. It has three parts.
+Writing the code is the easy part. Knowing **what** to measure and **whether the system works** is the skill. An evaluation script has three parts.
 
-**1. The same RAG as before:** load `knowledge.json`, embed, store in Qdrant, search with top-k 3, ask `openai/gpt-oss-120b`.
+**1. The RAG itself, unchanged:** load `knowledge.json`, embed, store in Qdrant, search with top-k 3, ask `openai/gpt-oss-120b`.
 
-**2. A golden dataset** of five questions, each with `question`, `ground_truth` and `expected_information`.
+**2. A golden dataset**, where each row has at least a `question` and a `ground_truth`.
 
-**3. Five scoring functions.** Each one sends a prompt to an LLM and gets JSON back. Using an LLM to mark another LLM's work is called **LLM-as-a-judge**.
+**3. Scoring functions, one for each metric.** Each one can send a prompt to an LLM and get JSON back. Using an LLM to mark another LLM's work is called **LLM-as-a-judge**.
 
-| Function | What the judge sees | Result |
+| Metric | What the judge sees | Result |
 |---|---|---|
-| `context_precision` | question + one chunk at a time | true/false for each chunk, then relevant ÷ total |
-| `context_recall` | question + context + ground truth | 1.0, 0.7, 0.5 or 0.0 |
-| `evaluate_faithfulness` | question + context + answer | 1.0, 0.7, 0.5 or 0.0 |
-| `evaluate_relevancy` | question + answer | 1.0, 0.7, 0.5 or 0.0 |
-| `evaluate_correctness` | answer + ground truth | 1.0, 0.7, 0.5 or 0.0 |
+| Context precision | question + one chunk at a time | true/false for each chunk, then relevant ÷ total |
+| Context recall | question + context + ground truth | 1.0, 0.7, 0.5 or 0.0 |
+| Faithfulness | question + context + answer | 1.0, 0.7, 0.5 or 0.0 |
+| Relevancy | question + answer | 1.0, 0.7, 0.5 or 0.0 |
+| Correctness | answer + ground truth | 1.0, 0.7, 0.5 or 0.0 |
 
-Any score under 0.7 prints a diagnosis such as "Retrieval is returning irrelevant chunks".
+The script can also print a diagnosis for any score under 0.7, such as "Retrieval is returning irrelevant chunks".
 
-> **Correction:** He says `expected_information` is there to check relevancy. In the code, that field is written in the dataset but **no function ever reads it**. Relevancy is judged from the question and the answer only, which is also how the metric is normally defined. Likewise, recall is not counted line by line as in the explanation; the judge estimates it from the ground truth.
+Note that in this design, recall is not counted line by line as in the explanation above; the judge estimates it from the ground truth. Relevancy is judged from the question and the answer only.
 
-### The result he walks through
+### Reading the results: an example
 
 Question: "How many vacation days do I get?"
 
@@ -217,20 +217,20 @@ Question: "How many vacation days do I get?"
 | Promotion cycles happen twice a year ... | | No |
 | Hybrid work model ... | | No |
 
-- **Precision** 1/3 = 0.33. He suggests reducing top-k, or setting the threshold to 0.4 so that only the 0.49 chunk survives.
+- **Precision** 1/3 = 0.33. Possible fixes: reduce top-k, or set the threshold to 0.4 so that only the 0.49 chunk survives.
 - **Recall** 1.0. Only one line in the knowledge base answers this, and it was found.
-- **Faithfulness** 1.0. The answer also mentioned 12 public holidays. He first calls that a hallucination, then checks the knowledge base and finds it there. Learn from this: **check the context before you accuse the model.**
+- **Faithfulness** 1.0. The answer also mentioned 12 public holidays. It is easy to call that a hallucination, but the retrieved chunk does contain it. So **check the context before you accuse the model.**
 - **Relevancy** 1.0 and **correctness** 1.0.
 
-So only precision needs work. His advice: do not expect 100% everywhere. Adjust, measure again, and stop when the system is stable and good enough.
+So only precision needs work. Do not expect 100% everywhere. Adjust, measure again, and stop when the system is stable and good enough.
 
-> **Going deeper:** look at that 0.33 again. Only **one** relevant chunk exists and top-k is 3, so the best possible precision is 1/3. The alarm at 0.7 will ring for that question for ever, even with perfect retrieval. Before you chase a low score, work out the highest score that is possible.
+> **Watch out:** look at that 0.33 again. Only **one** relevant chunk exists and top-k is 3, so the best possible precision is 1/3. An alarm at 0.7 will ring for that question for ever, even with perfect retrieval. Before you chase a low score, work out the highest score that is possible.
 
 ## Full example
 
 ### Part 1: retrieval metrics, no API key needed
 
-Here a human marks which chunks are relevant, so precision and recall are plain counting: free, instant, and the same every time. The policy texts are from his `knowledge.json`. The last question is mine, because it needs two chunks.
+Here a human marks which chunks are relevant, so precision and recall are plain counting: free, instant, and the same every time. The last question is there because it needs two chunks.
 
 Install: `uv add sentence-transformers groq python-dotenv`. Save as `retrieval_eval.py`:
 
@@ -243,7 +243,7 @@ model = SentenceTransformer("all-MiniLM-L6-v2")
 knowledge = {
     1: "Employees in India receive 24 days of paid leave per year. Employees also receive 12 public holidays every year.",
     2: "Planned leave should be applied through Workday before taking leave.",
-    3: "Akamai follows a hybrid work model. Employees work from office three days every week on Tuesday, Wednesday and Thursday.",
+    3: "Nimbus follows a hybrid work model. Employees work from office three days every week on Tuesday, Wednesday and Thursday.",
     4: "Employees can claim Rs 2000 per month for home internet reimbursement using the ExpenseIt portal before the 5th of every month.",
     5: "Employees receive Rs 3000 every month as a wellness benefit for gym memberships or fitness app subscriptions.",
     6: "Promotion cycles happen twice every year during March and September. Employees usually become eligible after spending at least two years at their current level.",
@@ -305,29 +305,29 @@ Real output:
 How many vacation days do I get?
   0.491  relevant Employees in India receive 24 days of paid leave per year. E...
   0.337  -        Promotion cycles happen twice every year during March and Se...
-  0.288  -        Akamai follows a hybrid work model. Employees work from offi...
+  0.318  -        Nimbus follows a hybrid work model. Employees work from offi...
 
 top_k  threshold  precision  recall
     1        0.0       0.83    0.75
     2        0.0       0.58    1.00
     3        0.0       0.39    1.00
     5        0.0       0.23    1.00
-    3        0.3       0.64    1.00
+    3        0.3       0.61    1.00
     3        0.4       0.83    0.75
     3        0.6       0.17    0.17
 ```
 
-The first question gives the same 0.49 and the same three chunks as in the video. The table shows something more useful:
+The first question gives the 0.49 and the three chunks from the example above. The table shows something more useful:
 
 - More chunks means precision falls and recall rises. You can see the trade-off.
-- A threshold of **0.4** is perfect for the vacation question, as he says. But across all six questions it drops recall to 0.75: the best match for "What is the work from home policy?" scores only 0.39, so that question now gets **nothing**, and the last question loses one of its two chunks.
-- A threshold of **0.3** raises precision from 0.39 to 0.64 and loses no recall. That is the better choice here.
+- A threshold of **0.4** is perfect for the vacation question. But across all six questions it drops recall to 0.75: the best match for "What is the work from home policy?" scores only 0.39, so that question now gets **nothing**, and the last question loses one of its two chunks.
+- A threshold of **0.3** raises precision from 0.39 to 0.61 and loses no recall. That is the better choice here.
 
 **Never tune on one question. Tune on the whole golden dataset.**
 
 ### Part 2: judging the answers with an LLM
 
-Based on his code, with the three answer metrics in one helper. It needs `GROQ_API_KEY` in your `.env`. Save as `judge_eval.py` next to the first file:
+This program puts the three answer metrics in one helper. It needs `GROQ_API_KEY` in your `.env`. Save as `judge_eval.py` next to the first file:
 
 ```python
 import json
@@ -405,7 +405,7 @@ if __name__ == "__main__":
             print(f"  {name:<13}{float(result['score']):.1f}  {result['reason']}")
 ```
 
-Sample output (an illustration; I checked the program flow with a fake model but did not call Groq, so your wording and scores will differ):
+Sample output (an illustration: the program flow was checked with a fake model, not run against the live API, so your wording and scores will differ):
 
 ```text
 Q: How many vacation days do I get?
@@ -415,11 +415,11 @@ A: You get 24 days of paid leave per year.
   correctness  1.0  24 days matches the ground truth.
 ```
 
-**Watch the number of calls.** His full script makes 8 LLM calls per question (1 answer, 3 for precision, and 1 each for the other four metrics), so 40 calls for five questions. Groq limits requests per minute and per day, so check your own numbers on the [Groq limits page](https://console.groq.com/settings/limits) before running a big dataset.
+**Watch the number of calls.** Judging all five metrics with an LLM takes 8 calls per question with top-k 3 (1 answer, 3 for precision, and 1 each for the other four metrics), so 40 calls for five questions. Groq limits requests per minute and per day, so check your own numbers on the [Groq limits page](https://console.groq.com/settings/limits) before running a big dataset.
 
 ## How Ragas defines these metrics
 
-His judge gives one overall score. Ragas breaks the text into small claims and counts them, which is easier to check.
+The judge above gives one overall score. Ragas breaks the text into small claims and counts them, which is easier to check.
 
 | Metric | Ragas definition |
 |---|---|
@@ -435,9 +435,9 @@ Worked example from the Ragas docs. The context says Einstein was born on 14 Mar
 
 The judge is also an LLM, so it makes mistakes.
 
-- His code uses the **same model** to answer and to judge. Research found that LLM judges tend to prefer their own writing. Use a different model as judge if you can. ([Panickssery et al., 2024](https://arxiv.org/abs/2404.13076))
+- The code above uses the **same model** to answer and to judge. Research found that LLM judges tend to prefer their own writing. Use a different model as judge if you can. ([Panickssery et al., 2024](https://arxiv.org/abs/2404.13076))
 - Mark 10 to 20 answers yourself and compare. If you and the judge disagree often, fix the judge's prompt.
-- Ask for a **reason** with each score, as his code does, so that you can check it.
+- Ask for a **reason** with each score, as the code above does, so that you can check it.
 - `temperature=0` reduces variation between runs but does not guarantee identical scores.
 
 ## Common mistakes
@@ -451,10 +451,8 @@ The judge is also an LLM, so it makes mistakes.
 
 ## Interview questions
 
-**From the video**
-
 **1. How do you evaluate a RAG system?**
-Start with a golden dataset of questions and ground-truth answers. Run each through the real RAG. Check retrieval with context precision and recall, then the answer with faithfulness, relevancy and correctness. Finish by saying what you would change for each low score; he stresses including the action.
+Start with a golden dataset of questions and ground-truth answers. Run each through the real RAG. Check retrieval with context precision and recall, then the answer with faithfulness, relevancy and correctness. Finish by saying what you would change for each low score.
 
 **2. What is the difference between precision and recall?**
 Precision is the share of returned chunks that are relevant. Recall is the share of all relevant chunks that were returned. Low precision means noise; low recall means missing information.
@@ -467,8 +465,6 @@ Retrieval found the right text, so check the LLM: faithfulness first, then relev
 
 **5. The answer is faithful but incorrect. Where is the problem?**
 In the context: either retrieval fetched the wrong text or the source document is wrong or outdated. The LLM is working properly.
-
-**Mine**
 
 **6. What is LLM-as-a-judge, and what are its risks?**
 It means using an LLM with a scoring guide to mark outputs, because human marking is slow. Risks are wrong scores, scores that change between runs, and a preference for its own style. Use clear scales, a different judge model, and a human-checked sample.

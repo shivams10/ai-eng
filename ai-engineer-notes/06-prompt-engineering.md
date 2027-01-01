@@ -13,12 +13,15 @@ Prompt engineering means writing your instruction to the LLM clearly enough that
 - What a prompt can *not* do for you (security, guaranteed format)
 
 ## What prompt engineering is, and is not
+
 A **prompt** is the text you send to the LLM. **Prompt engineering** is improving that text so that the answer improves.
 
 It is mostly structured common sense, and the core can be learned quickly. You do not need an expensive degree or certificate in it. You need to know the parts of a good prompt and practise them.
 
 ## Why we need it
+
 ### Reason 1: the output must be stable
+
 A calculator is **deterministic**: the same input always gives the same output. 2 + 2 is 4 every time. An LLM is not. Ask ChatGPT "Tell me about myself" in three new chats and you get three slightly different paragraphs.
 
 That is fine when a person reads the answer. In an application, the answer usually goes into *another piece of code* (see [Lesson 5](05-json-and-pydantic.md)), and that code expects certain values.
@@ -34,6 +37,7 @@ Take code that expects the name of a fruit:
 So the goal is not identical text every time. The goal is that every answer stays inside the set your code can handle.
 
 ### Reason 2: the bot needs limits
+
 Suppose a food delivery app's chatbot has only this prompt: "Answer the user's questions." Then:
 
 - A user says "My girlfriend left me", and the bot starts giving relationship advice.
@@ -43,6 +47,7 @@ Suppose a food delivery app's chatbot has only this prompt: "Answer the user's q
 The free-coding case has really happened. In December 2023, the chatbot on a Chevrolet dealer's website in Watsonville was talked into writing Python code, and another user got it to "agree" to sell a new Tahoe for $1 ([Jalopnik](https://jalopnik.com/chevrolet-dealer-ai-help-chatbot-goes-rogue-pranksters-1851112556)).
 
 ## A bad prompt
+
 The job: you are building support software for a laptop company. Each complaint must go to the right team: billing, technical or return. A careless engineer writes:
 
 ```text
@@ -55,6 +60,7 @@ This prompt is **vague**, which means unclear, open to many meanings. What does 
 When this breaks, it is your mistake and not the LLM's. You never told it what you wanted.
 
 ## The six parts
+
 | # | Part | The question it answers | For the support example |
 |---|---|---|---|
 | 1 | Role | Who are you? | A support assistant at a mobile/laptop company |
@@ -65,6 +71,7 @@ When this breaks, it is your mistake and not the LLM's. You never told it what y
 | 6 | Fallback | What if nothing fits? | Answer "other" |
 
 ### 1. Role
+
 The role tells the model who it is. It works like the system role from [Lesson 3](03-system-role-and-temperature.md).
 
 Write a role about a **domain** (the field of work) or a **responsibility** (the job to be done).
@@ -81,21 +88,25 @@ What a role *does* change is the point of view: vocabulary, tone, and which deta
 > **Going deeper:** Research supports this. A study tested 162 personas on 2,410 factual questions with four families of open models, and found that adding a persona to the system prompt generally did not improve accuracy ([Zheng et al., 2024](https://arxiv.org/abs/2311.10054)). It covered factual questions only, so it does not say roles are useless for tone and focus.
 
 ### 2. Task
+
 The task is one clear action. "Classify the issue into a category" is clear. Say what the task is *not* as well: don't solve the issue, don't explain it, only classify it.
 
 Start the task with a precise verb: classify, extract, summarise, translate, compare. Avoid "handle", "process" and "look at".
 
 ### 3. Constraints
+
 Constraints draw a boundary. This is often the most important part. If the model's possible answers run from 0 to 100, a constraint says "stay between 10 and 15".
 
 Here: the category must be one of billing, technical, return. Without that line the model makes up its own labels, such as "hardware malfunction" or "HR issue". Those labels may be sensible, but your routing code has no team with that name.
 
 ### 4. Output format
+
 Constraints limit *what* the answer can be. The output format fixes *how it is written*: one word, no punctuation, no story before or after it. It works like a multiple-choice question: pick A, B or C and write nothing else.
 
 When you need several fields, the output format is usually JSON, as in Lesson 5.
 
 ### 5. Examples: zero-shot, one-shot, few-shot
+
 A **shot** is one worked example inside the prompt.
 
 | Name | Examples in the prompt |
@@ -111,6 +122,7 @@ The model tends to copy the pattern of your example, so an example often explain
 Detailed examples help, but there is a practical limit, because every example is sent, and paid for, on every call. Anthropic's guide suggests 3 to 5 examples that are relevant and *different from each other* ([source](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)). Spend them on the confusing cases, not on easy ones.
 
 ### 6. Fallback
+
 The fallback tells the model what to do when the input fits nowhere: "If the issue is unrelated to these categories, answer OTHER."
 
 Without it, the model is stuck. You told it to choose one of three, so it forces "my girlfriend left me" into one of them.
@@ -121,6 +133,7 @@ Two ideas from software engineering explain why this matters:
 - **Murphy's law:** anything that can go wrong will go wrong. Somebody *will* ask the food bot a Python question, so plan for it.
 
 ## The experiment: one part at a time
+
 Here the prompt is built up step by step and run again after each change. The table summarises test runs on `llama-3.3-70b-versatile`, a model that Groq has since retired. Other models will word their replies differently.
 
 | Prompt so far | Input | What came back | Lesson |

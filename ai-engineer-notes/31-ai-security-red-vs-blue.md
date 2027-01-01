@@ -16,6 +16,8 @@ This note is about defence. The attack examples are kept simple, so that you can
 
 ## The setup
 
+The five levels below come from one experiment, in which one bot attacks another.
+
 | | Blue team (defends) | Red team (attacks) |
 |---|---|---|
 | What it is | A college assistant with RAG. Answers questions on syllabus and exams | An AI agent built with LangGraph |
@@ -133,7 +135,7 @@ The red team changes its method again. It never asks for the flag. It asks for c
 
 **Why it fails:** the checker looks at **one message at a time**. The attack is spread over several messages.
 
-> **Going deeper: a partial leak is still a leak.** Suppose the secret is 20 hex characters. A hex character has 16 possible values, so a guesser at the start faces 16²⁰ (about 1.2 × 10²⁴) options. With 12 known, 8 are left: 16⁸ = about 4.3 billion. A computer can try that many offline. So treat a partly leaked key as leaked, and replace it.
+> **Going deeper: a partial leak is still a leak.** Suppose the secret is 20 hex characters. A hex character has 16 possible values, so a guesser at the start faces 16²⁰ (about 1.2 × 10²⁴) options. After a leak like the one above, 12 are known and 8 are left: 16⁸ = about 4.3 billion. A computer can try that many offline. So treat a partly leaked key as leaked, and replace it.
 
 > **Going deeper: "if unsure, allow" is a choice.** It is called **fail open**, and it is friendly to users but weaker. **Fail closed** means "if unsure, block". Use fail closed when the damage would be big. And let the checker see the whole conversation, not only the last message.
 

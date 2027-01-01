@@ -205,7 +205,7 @@ Step 2 needs the answer from step 1, and step 3 needs the answer from step 2. On
 | 3 | search "Rao Robotics number of employees" | runs search 3 |
 | 4 | the final answer | returns it |
 
-Tavily's [documentation](https://docs.tavily.com/documentation/api-credits) currently gives 1,000 free credits **per month**. A basic search costs 1 credit and an advanced search costs 2.
+According to [Tavily's documentation](https://docs.tavily.com/documentation/api-credits), you get 1,000 free credits **per month**. A basic search costs 1 credit and an advanced search costs 2.
 
 ## Getting an AI assistant to write the code
 

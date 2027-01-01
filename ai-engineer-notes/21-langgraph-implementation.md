@@ -87,7 +87,7 @@ class Person(TypedDict):
     phone_number: str
 ```
 
-The phone number is a string on purpose. An `int` would be a bad choice, because an `int` loses a leading zero and cannot hold `+91`.
+The phone number is a string on purpose: an `int` loses a leading zero and cannot hold `+91`.
 
 > **Going deeper:** `TypedDict` does **not** check the values while the program runs. Suppose you pass the text `"5"` instead of the number 5. In Python `"5" * 2` is `"55"`, and the program crashes only later with `TypeError: '<' not supported between instances of 'str' and 'int'`. If you need checking, LangGraph also accepts a Pydantic model as the state ([Lesson 05](05-json-and-pydantic.md)).
 
